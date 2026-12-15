@@ -1,0 +1,22 @@
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/pc"
+  to = "/pc/"
+  status = 301
+
+[[redirects]]
+  from = "/web-pc"
+  to = "/pc/"
+  status = 301
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/pc/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

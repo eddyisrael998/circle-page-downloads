@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="circle-page-download-portal" content="verified" />
+  <link rel="canonical" href="https://circlepage-app.netlify.app/" />
+  <meta property="og:url" content="https://circlepage-app.netlify.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Circle Page — Students &amp; Playgroup Kids Android App" />
+  <meta property="og:description" content="Download Circle Page for Android — Full-Screen AI Tutor with Live Diagram Drawing, 10+ Min Interactive Verbal Stories, Instant Q&A Revision Papers, Full-Screen Syllabus Books, Harder Study Rush with Real Users Leaderboard, and Playgroup Kids Mode with CoComelon &amp; Ms. Rachel Videos!" />
+  <meta name="description" content="Download Circle Page for Android — Kenya's official smart study app with Full-Screen Live-Drawing AI Tutor, Instant Q&A Revision Papers, 10+ Min Stories, Full-Screen Books, Study Rush, and Playgroup Mode with CoComelon &amp; Ms. Rachel Videos." />
+  <meta name="theme-color" content="#12233D" />
+  <title>Download Circle Page — Official Students &amp; Playgroup Android App</title>
+  <style>
+    :root {
+      --navy: #12233D;
+      --navy-soft: #1E3557;
+      --terracotta: #C85A32;
+      --sage: #2E6F56;
+      --sage-light: #E8F5EF;
+      --gold: #D4A137;
+      --gold-soft: #FFF8E6;
+      --bg: #F6F8FB;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 20px;
+      border-bottom: 3px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .brand-row img {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #fff;
+    }
+    .brand-name {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+    }
+    .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(212, 161, 55, 0.2);
+      color: #FDE68A;
+      border: 1px solid rgba(212, 161, 55, 0.45);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 8px 28px rgba(18, 35, 61, 0.06);
+    }
+    /* Store-style App Hero */
+    .app-hero {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .app-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .app-icon-lg {
+      width: 82px;
+      height: 82px;
+      border-radius: 20px;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      box-shadow: 0 6px 18px rgba(18, 35, 61, 0.14);
+      flex-shrink: 0;
+      background: #fff;
+    }
+    .app-title {
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+    .app-dev {
+      color: var(--sage);
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .app-tagline {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .stat-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .referral-box {
+      display: none;
+      background: var(--sage-light);
+      border: 1.5px solid #9DC5AE;
+      border-radius: 14px;
+      padding: 12px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .referral-box.show { display: flex; }
+    .referral-code-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #fff;
+      color: var(--sage);
+      border: 1px solid #9DC5AE;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .cta-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 24px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, var(--sage), #1E5641);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(46, 111, 86, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-download:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(46, 111, 86, 0.34); }
+    .btn-download:active { transform: translateY(0); }
+    .btn-download.disabled {
+      background: #94A3B8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 12.5px;
+      color: var(--sage);
+      font-weight: 700;
+      justify-content: center;
+    }
+    .download-toast {
+      display: none;
+      background: var(--gold-soft);
+      border: 1.5px solid var(--gold);
+      color: #422006;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .download-toast.show { display: block; }
+    .config-warning {
+      display: none;
+      background: #FEF2F2;
+      border: 1.5px solid #FCA5A5;
+      color: #991B1B;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .config-warning.show { display: block; }
+    .release-notes-box {
+      display: none;
+      background: #F0FDF4;
+      border: 1.5px solid #86EFAC;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      color: #14532D;
+    }
+    .release-notes-box.show { display: block; }
+    .release-notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .live-sync-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #DCFCE7;
+      color: #166534;
+      border: 1px solid #86EFAC;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* App Previews Gallery */
+    .section-eyebrow {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin-bottom: 4px;
+    }
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 14px;
+    }
+    .preview-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 680px) {
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+      .preview-strip { grid-template-columns: 1fr; }
+    }
+    .preview-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+    }
+    .preview-card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+    }
+    .preview-body {
+      padding: 12px 14px;
+    }
+    .preview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .preview-desc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Playgroup & Kids World Showcase */
+    .kids-card {
+      background: linear-gradient(135deg, #FFF7ED 0%, #FDF2F8 52%, #ECFEFF 100%);
+      border: 1.5px solid #FDBA74;
+    }
+    .kids-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #EA580C;
+      color: #fff;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .kids-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 680px) {
+      .kids-grid { grid-template-columns: 1fr; }
+    }
+    .kids-tile {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #FED7AA;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.06);
+    }
+    .kids-emoji {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      background: #FFEDD5;
+    }
+    .kids-tile h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 3px;
+    }
+    .kids-tile p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .kids-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .kids-pill {
+      background: #fff;
+      border: 1px solid #FDBA74;
+      color: #9A3412;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Install Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 680px) {
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+    .step-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--terracotta);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .step-box h3 {
+      font-size: 15px;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .step-box p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Safety Reassurance */
+    .safety-card {
+      background: linear-gradient(135deg, #12233D, #1E3557);
+      color: #fff;
+      border: none;
+    }
+    .safety-card .section-title { color: #fff; }
+    .safety-card p { color: #CBD5E1; font-size: 14px; }
+    .safety-list {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      list-style: none;
+    }
+    @media (max-width: 680px) {
+      .safety-list { grid-template-columns: 1fr; }
+    }
+    .safety-list li {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #F8FAFC;
+    }
+
+    /* FAQ */
+    details {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #F8FAFC;
+    }
+    details + details { margin-top: 10px; }
+    summary {
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      font-size: 14.5px;
+    }
+    details p {
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-row" href="#top">
+        <img src="assets/app-icon.jpg" alt="Circle Page app icon" />
+        <span class="brand-name">CIRCLE PAGE</span>
+      </a>
+      <span class="verified-pill">✓ Official Android Release</span>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- App Store Style Hero & Download CTA -->
+    <section class="card app-hero">
+      <div class="app-header">
+        <img class="app-icon-lg" src="assets/app-icon.jpg" alt="Circle Page App Logo" />
+        <div>
+          <h1 class="app-title">Circle Page for Students &amp; Kids</h1>
+          <div class="app-dev">By Circlora Technologies • Official Verified Release APK</div>
+          <p class="app-tagline">Live-Drawing AI Tutor &amp; 10-Min Verbal Stories • Full-Screen Books • Study Rush • Playgroup CoComelon &amp; Ms. Rachel Videos</p>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <div>
+          <div class="stat-val" id="statVersion">v1.1</div>
+          <div class="stat-lbl">Latest Version</div>
+        </div>
+        <div>
+          <div class="stat-val">4.9 ★</div>
+          <div class="stat-lbl">Student Rating</div>
+        </div>
+        <div>
+          <div class="stat-val" id="statApkSize">~30 MB</div>
+          <div class="stat-lbl">Android APK</div>
+        </div>
+        <div>
+          <div class="stat-val">Ages 2–25</div>
+          <div class="stat-lbl">Kids &amp; Students</div>
+        </div>
+      </div>
+
+      <!-- Optional Friend Referral Code Banner (activated via ?ref=CODE) -->
+      <div id="referralBox" class="referral-box">
+        <div>
+          <strong style="color:#1E5641; font-size:14px;">🎁 Friend Invite Code Included!</strong>
+          <div style="font-size:12.5px; color:#334155;">After installing &amp; signing in, open <b>Invite Friends</b> and enter: <span id="refCodeText" class="referral-code-badge"></span></div>
+        </div>
+        <button id="copyRefBtn" type="button" class="btn-secondary">Copy Code</button>
+      </div>
+
+      <!-- Live Auto-Synced Release Notes (populated automatically from Admin Dashboard) -->
+      <div id="releaseNotesBox" class="release-notes-box">
+        <div class="release-notes-header">
+          <strong id="releaseNotesTitle">What's New in Latest Release</strong>
+          <span class="live-sync-tag">✓ Auto-Synced Live</span>
+        </div>
+        <div id="releaseNotesText"></div>
+      </div>
+
+      <div class="cta-row">
+        <a id="downloadApkBtn" class="btn-download" href="#" rel="noopener noreferrer">
+          <span id="downloadApkBtnLabel">⬇ Download Circle Page APK (Android)</span>
+        </a>
+        <a id="openPcWebBtn" class="btn-secondary" href="/pc/" style="width:100%; min-height:48px; border-color:#CBD5E1; background:#F8FAFC; font-size:15px;">
+          💻 Open Circle Page on PC / Laptop / Browser
+        </a>
+        <div class="trust-row">
+          <span>✓ Direct Official APK</span>
+          <span>✓ Always Latest Version</span>
+          <span>✓ Works on Android &amp; PC Web</span>
+        </div>
+      </div>
+
+      <div id="downloadToast" class="download-toast">
+        <strong>Download started!</strong> Look at the top notification bar or open <strong>Chrome → ⋮ Menu → Downloads</strong>, tap <strong id="toastApkName">CirclePage_latest_release.apk</strong>, and tap <strong>Install</strong>.
+      </div>
+
+      <div id="configWarning" class="config-warning">
+        The latest APK link is currently syncing. Need the file right now? Message us on
+        <a href="https://wa.me/254743840105?text=Hello%20Circlora%20Technologies%2C%20please%20send%20me%20the%20latest%20Circle%20Page%20APK%20link." target="_blank" rel="noopener noreferrer" style="color:#991B1B; text-decoration:underline; font-weight:800;">WhatsApp (0743 840 105)</a>
+        — or Admin can publish the APK link once in <strong>Circle Page Admin Dashboard → Releases &amp; Links</strong> and this page updates automatically.
+      </div>
+    </section>
+
+    <!-- Visual App Previews -->
+    <section class="card">
+      <div class="section-eyebrow">App Previews</div>
+      <h2 class="section-title">See What's Inside Circle Page Before You Download</h2>
+      <div class="preview-strip">
+        <article class="preview-card">
+          <img src="assets/preview-students.jpg" alt="Kenyan students studying together with Circle Page" />
+          <div class="preview-body">
+            <div class="preview-title">Built for Kenyan Scholars</div>
+            <p class="preview-desc">Tailored for Primary (CBC), High School (KCSE Form 1–4), and University students across Kenya.</p>
+          </div>
+        </article>
+        <article class="preview-card">
+          <img src="assets/preview-ai-tutor.jpg" alt="24/7 AI Classroom Tutor with live diagram drawing and 10+ minute verbal stories" />
+          <div class="preview-body">
+            <div class="preview-title">Full-Screen Live-Drawing AI Tutor &amp; 10+ Min Stories</div>
+            <p class="preview-desc">Watch the tutor draw Biology cells, circuits, waves &amp; geometry live on screen, solve Revision Papers immediately Question-by-Question, or enjoy 10+ minute interactive verbal stories!</p>
+          </div>
+        </article>
+        <article class="preview-card">
+          <img src="assets/preview-study-rush.jpg" alt="Study Rush competitions with Brain Sprints and real Circle Page students leaderboard" />
+          <div class="preview-body">
+            <div class="preview-title">Harder Study Rush + Real Users Leaderboard</div>
+            <p class="preview-desc">Test your reflexes against swerving targets, Decoy Traps, and timed Brain Sprints while competing with real Circle Page students on the live Practice &amp; Tournament leaderboards.</p>
+          </div>
+        </article>
+        <article class="preview-card">
+          <img src="assets/preview-notebook.jpg" alt="Full-screen smart books with table of contents first and continuous full-book read aloud" />
+          <div class="preview-body">
+            <div class="preview-title">Full-Screen Books &amp; Full-Book Read For Me</div>
+            <p class="preview-desc">Search any book to get a clean Table of Contents on Page 1 followed immediately by full topic notes, read in full screen, or let Read For Me read the entire book continuously from Topic 1!</p>
+          </div>
+        </article>
+        <article class="preview-card">
+          <img src="assets/preview-students.jpg" alt="Playgroup Mode for ages 2 to 6 with CoComelon videos, Ms. Rachel voice Teacher Joy, full songs and instruments" />
+          <div class="preview-body">
+            <div class="preview-title">NEW: Playgroup Kids Mode — CoComelon &amp; Ms. Rachel!</div>
+            <p class="preview-desc">Full multi-verse kids songs (Old MacDonald, Wheels on the Bus, Baby Shark), CoComelon &amp; Ms. Rachel singing videos, Ms. Rachel-style Teacher Joy voice, Magic Piano, Coloring &amp; A–Z Tracing!</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Dedicated Playgroup & Kindergarten World Section -->
+    <section class="card kids-card" id="playgroup">
+      <span class="kids-badge">★ Included Inside Circle Page • Safe Parent PIN</span>
+      <h2 class="section-title" style="margin-bottom:6px;">Playgroup &amp; Kindergarten World (Ages 2–6)</h2>
+      <p style="font-size:14px; color:#334155;">
+        One app for the whole family! Parents can switch into full-screen <strong>Playgroup Mode</strong> so toddlers and nursery children can watch &amp; sing along with <strong>CoComelon &amp; Ms. Rachel videos</strong>, sing full multi-verse songs, draw, play real musical instruments, and learn gently with <strong>Teacher Joy (warm Ms. Rachel voice)</strong>.
+      </p>
+      <div class="kids-grid">
+        <div class="kids-tile">
+          <span class="kids-emoji" aria-hidden="true">🍉</span>
+          <div>
+            <h3>CoComelon &amp; Ms. Rachel Kids Videos</h3>
+            <p>18+ curated full singing videos &amp; toddler learning shows — Old MacDonald Had a Farm, Wheels on the Bus, Baby Shark, Five Little Ducks, Bath Song &amp; Ms. Rachel First Words!</p>
+          </div>
+        </div>
+        <div class="kids-tile">
+          <span class="kids-emoji" aria-hidden="true">🎹</span>
+          <div>
+            <h3>Full Multi-Verse Songs &amp; Music Studio</h3>
+            <p>Teacher Joy sings full verses aloud in a warm Ms. Rachel-style voice, plus a 13-key <strong>Magic Piano</strong>, <strong>Rainbow Xylophone</strong>, and <strong>Drum Beat Pad</strong>.</p>
+          </div>
+        </div>
+        <div class="kids-tile">
+          <span class="kids-emoji" aria-hidden="true">🎨</span>
+          <div>
+            <h3>Coloring &amp; A–Z / 0–9 Tracing</h3>
+            <p>Big finger-friendly dotted tracing boards for every letter (A–Z) and number (0–9), plus colorful animal, fruit, vehicle, and shape coloring pages.</p>
+          </div>
+        </div>
+        <div class="kids-tile">
+          <span class="kids-emoji" aria-hidden="true">🦁</span>
+          <div>
+            <h3>Kiswahili, English &amp; Animal Sounds</h3>
+            <p>Hear real lion, elephant, cow, goat &amp; bird sounds, learn greetings, numbers, colors, family words, plus Memory Match, Feed &amp; Sort, and Feelings games.</p>
+          </div>
+        </div>
+      </div>
+      <div class="kids-pill-row">
+        <span class="kids-pill">✓ 135+ Kindergarten Activities</span>
+        <span class="kids-pill">✓ CoComelon &amp; Ms. Rachel Videos</span>
+        <span class="kids-pill">✓ Ms. Rachel-Style Teacher Joy Voice</span>
+        <span class="kids-pill">✓ Parent-Protected Exit PIN</span>
+      </div>
+    </section>
+
+    <!-- Clear 3-Step Install Guide -->
+    <section class="card">
+      <div class="section-eyebrow">Quick 60-Second Install</div>
+      <h2 class="section-title">How to Install Circle Page on Your Android Phone</h2>
+      <div class="steps-grid">
+        <div class="step-box">
+          <div class="step-num">1</div>
+          <h3>Tap Download Above</h3>
+          <p>Your browser saves the official <strong>CirclePage .apk</strong> file directly to your Downloads folder.</p>
+        </div>
+        <div class="step-box">
+          <div class="step-num">2</div>
+          <h3>Open the Downloaded File</h3>
+          <p>Tap <strong>Open</strong> when the download finishes (or go to <strong>Chrome → Downloads</strong> and tap the file).</p>
+        </div>
+        <div class="step-box">
+          <div class="step-num">3</div>
+          <h3>Tap Install &amp; Sign In</h3>
+          <p>If Android asks to allow installs from Chrome, tap <strong>Allow</strong> once, tap <strong>Install</strong>, then sign in with Google.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust & Safety Reassurance -->
+    <section class="card safety-card">
+      <div class="section-eyebrow" style="color:#FDE68A;">Verified &amp; Safe</div>
+      <h2 class="section-title">Why Does Android Ask Before Installing an APK?</h2>
+      <p>
+        Because Circle Page is distributed directly from our official release server to reach students across Kenya faster, Android Chrome always displays a standard prompt before installing any app downloaded outside the Play Store. This is completely normal on every Android phone.
+      </p>
+      <ul class="safety-list">
+        <li>✓ Official Signed Circle Page Android Package (.apk)</li>
+        <li>✓ Protected with Google Sign-In &amp; Firebase App Check</li>
+        <li>✓ Your study notes &amp; progress sync safely to your account</li>
+        <li>✓ Works smoothly on all Android phones &amp; tablets</li>
+      </ul>
+    </section>
+
+    <!-- Frequently Asked Questions -->
+    <section class="card">
+      <div class="section-eyebrow">Questions &amp; Help</div>
+      <h2 class="section-title">Frequently Asked Questions</h2>
+      <details open>
+        <summary>Is Circle Page safe to install on my phone?</summary>
+        <p>Yes. This is the official signed Circle Page Android release. Android shows a standard "Install unknown apps" permission prompt once when installing any direct APK from Chrome—simply toggle Allow for Chrome and tap Install.</p>
+      </details>
+      <details>
+        <summary>What if Chrome says "File might be harmful"?</summary>
+        <p>Chrome shows that generic message on every Android <code>.apk</code> file downloaded from the web (regardless of the app). Tap <strong>Download anyway</strong> and then tap <strong>Open</strong> to install Circle Page normally.</p>
+      </details>
+      <details>
+        <summary>How do I update when a new version comes out?</summary>
+        <p>Circle Page automatically notifies you inside the app whenever a new version is ready. Just tap Download Update and install over your existing app—your notes and account stay safely saved.</p>
+      </details>
+    </section>
+
+    <!-- Contact & Support: Circlora Technologies -->
+    <section class="card" id="contact">
+      <div class="section-eyebrow">Official Support</div>
+      <h2 class="section-title">Contact Circlora Technologies</h2>
+      <p style="font-size:14px; color:var(--muted); margin-bottom:14px;">
+        Need help downloading, installing, or using Circle Page? Reach our support team directly on WhatsApp or Email.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <a
+          href="https://wa.me/254743840105?text=Hello%20Circlora%20Technologies%2C%20I%20need%20help%20with%20Circle%20Page%20for%20Students."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-download"
+          style="flex:1; min-width:220px; min-height:48px; font-size:15px; background:linear-gradient(135deg,#16A34A,#15803D);"
+        >
+          <span>💬 WhatsApp Us: 0743 840 105</span>
+        </a>
+        <a
+          href="mailto:circloratechnologies@gmail.com?subject=Circle%20Page%20App%20Support"
+          class="btn-secondary"
+          style="flex:1; min-width:220px; min-height:48px; font-size:14.5px; border-color:var(--navy); color:var(--navy);"
+        >
+          <span>✉ Email: circloratechnologies@gmail.com</span>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      © 2026 Circlora Technologies • Circle Page for Students • WhatsApp: 0743 840 105 • circloratechnologies@gmail.com
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // AUTOMATIC LIVE SYNC:
+      // This website automatically loads the newest Circle Page APK link and
+      // version published by Admin inside Circle Page → Admin Dashboard →
+      // Releases & Links. You NEVER need to re-edit or re-upload this site!
+      //
+      // Optional offline fallback (only used if Firestore is unreachable):
+      // =========================================================================
+      var DEFAULT_APK_URL = "https://github.com/eddyisrael998/circle-page-downloads/releases/latest/download/CirclePage.apk";
+      var GITHUB_LATEST_RELEASE_API = "https://api.github.com/repos/eddyisrael998/circle-page-downloads/releases/latest";
+      var DEFAULT_VERSION = "v1.1";
+      var FIRESTORE_LATEST_RELEASE_ENDPOINT =
+        "https://firestore.googleapis.com/v1/projects/circle-kenya-money-2026/databases/ai-studio-android-circlepa-d7ab332f-15a1-4076-9522-0cdac1d60df1/documents/public_app_release/latest";
+
+      function isGoogleDriveUrl(u) {
+        return /drive\.google\.com|drive\.usercontent\.google\.com/i.test(u || "");
+      }
+
+      function extractGreenTickGateMillis(raw) {
+        if (!raw || typeof raw !== "string") return 0;
+        var m = raw.trim().match(/#green_after=(\d{10,16})$/);
+        return m ? parseInt(m[1], 10) || 0 : 0;
+      }
+
+      function stripGreenTickGate(raw) {
+        if (!raw || typeof raw !== "string") return "";
+        return raw.trim().replace(/#green_after=\d{10,16}$/, "");
+      }
+
+      function normalizeSafeDownloadUrl(raw) {
+        if (!raw || typeof raw !== "string") return "";
+        var trimmed = stripGreenTickGate(raw);
+        if (!trimmed || trimmed.length > 500) return "";
+        if (trimmed === "./CirclePage.apk" || trimmed === "CirclePage.apk") {
+          return new URL("./CirclePage.apk", window.location.href).toString();
+        }
+        var lower = trimmed.toLowerCase();
+        if (lower.startsWith("javascript:") || lower.startsWith("data:") || lower.startsWith("http://") || lower.startsWith("file:")) {
+          return "";
+        }
+        var withScheme = lower.startsWith("https://") ? trimmed : "https://" + trimmed;
+        try {
+          var url = new URL(withScheme);
+          if (url.protocol !== "https:") return "";
+          if (!url.hostname || url.hostname === "localhost" || url.hostname.startsWith("127.")) return "";
+
+          // Prevent self-redirect loops if a static portal URL was ever passed
+          if (window.location && window.location.origin && url.origin === window.location.origin && !url.pathname.toLowerCase().endsWith(".apk")) {
+            return "";
+          }
+
+          // Convert Dropbox share links (both /s/ and /scl/fi/) to direct binary download (ZERO white warning page)
+          if (url.hostname.toLowerCase().endsWith("dropbox.com")) {
+            url.hostname = "dl.dropboxusercontent.com";
+            url.searchParams.delete("dl");
+            return url.toString();
+          }
+
+          // Convert GitHub blob URLs to raw direct binary URL (ZERO white warning page)
+          if (url.hostname.toLowerCase() === "github.com" && url.pathname.indexOf("/blob/") !== -1) {
+            url.pathname = url.pathname.replace("/blob/", "/raw/");
+            return url.toString();
+          }
+
+          // Google Drive links (note: Google Drive forces its own white virus-scan HTML page on large APKs)
+          var driveMatch = withScheme.match(/drive\.google\.com\/file\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]{10,})/i)
+            || withScheme.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([A-Za-z0-9_-]{10,})/i)
+            || withScheme.match(/drive\.usercontent\.google\.com\/download\?(?:[^#]*&)?id=([A-Za-z0-9_-]{10,})/i);
+          if (driveMatch && driveMatch[1]) {
+            return "https://drive.usercontent.google.com/download?id=" + encodeURIComponent(driveMatch[1]) + "&export=download&confirm=t";
+          }
+
+          return url.toString();
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function formatVersionTag(rawVer) {
+        var clean = (rawVer || "").replace(/[^A-Za-z0-9._-]/g, "").slice(0, 20);
+        if (!clean) return DEFAULT_VERSION;
+        return clean.charAt(0).toLowerCase() === "v" ? clean : ("v" + clean);
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var queryApk = normalizeSafeDownloadUrl(params.get("apk") || "");
+      var queryVerRaw = params.get("v") || "";
+      var queryRef = (params.get("ref") || "").replace(/[^A-Za-z0-9_-]/g, "").toUpperCase().slice(0, 24);
+
+      var statVersionEl = document.getElementById("statVersion");
+      var statApkSizeEl = document.getElementById("statApkSize");
+      var dlBtn = document.getElementById("downloadApkBtn");
+      var dlBtnLabel = document.getElementById("downloadApkBtnLabel");
+      var toast = document.getElementById("downloadToast");
+      var toastApkName = document.getElementById("toastApkName");
+      var cfgWarn = document.getElementById("configWarning");
+      var releaseNotesBox = document.getElementById("releaseNotesBox");
+      var releaseNotesTitle = document.getElementById("releaseNotesTitle");
+      var releaseNotesText = document.getElementById("releaseNotesText");
+
+      var currentActiveUrl = "";
+      var currentApkFileName = "CirclePage_latest_release.apk";
+
+      function applyReleaseState(apkUrl, versionTag, releaseNotes, isLiveSynced) {
+        var safeUrl = normalizeSafeDownloadUrl(apkUrl);
+        var formattedVer = formatVersionTag(versionTag || queryVerRaw || DEFAULT_VERSION);
+        currentApkFileName = "CirclePage_" + formattedVer + "_release.apk";
+        statVersionEl.textContent = formattedVer;
+        if (toastApkName) {
+          toastApkName.textContent = currentApkFileName;
+        }
+
+        if (safeUrl) {
+          currentActiveUrl = safeUrl;
+          dlBtn.classList.remove("disabled");
+          dlBtn.href = safeUrl;
+          if (!isGoogleDriveUrl(safeUrl)) {
+            dlBtn.setAttribute("download", currentApkFileName);
+          } else {
+            dlBtn.removeAttribute("download");
+          }
+          dlBtnLabel.textContent = "⬇ Download Circle Page " + formattedVer + " APK (Android)";
+          cfgWarn.classList.remove("show");
+        } else {
+          currentActiveUrl = "";
+          dlBtn.classList.add("disabled");
+          dlBtn.href = "#";
+          dlBtn.removeAttribute("download");
+          dlBtnLabel.textContent = "⬇ Download Circle Page APK (Android)";
+          cfgWarn.classList.add("show");
+        }
+
+        if (isLiveSynced && releaseNotes && typeof releaseNotes === "string" && releaseNotes.trim()) {
+          releaseNotesTitle.textContent = "What's New in Circle Page " + formattedVer;
+          releaseNotesText.textContent = releaseNotes.trim().slice(0, 600);
+          releaseNotesBox.classList.add("show");
+        }
+      }
+
+      function triggerDirectDownloadInPlace(url, filename) {
+        var hiddenFrame = document.getElementById("cpHiddenDownloadFrame");
+        if (!hiddenFrame) {
+          hiddenFrame = document.createElement("iframe");
+          hiddenFrame.id = "cpHiddenDownloadFrame";
+          hiddenFrame.style.display = "none";
+          hiddenFrame.setAttribute("aria-hidden", "true");
+          document.body.appendChild(hiddenFrame);
+        }
+        var tempLink = document.createElement("a");
+        tempLink.href = url;
+        tempLink.setAttribute("download", filename);
+        tempLink.style.display = "none";
+        document.body.appendChild(tempLink);
+        tempLink.click();
+        setTimeout(function () {
+          if (tempLink.parentNode) tempLink.parentNode.removeChild(tempLink);
+        }, 1200);
+      }
+
+      dlBtn.addEventListener("click", function (ev) {
+        if (!currentActiveUrl) {
+          ev.preventDefault();
+          cfgWarn.classList.add("show");
+          return;
+        }
+        toast.classList.add("show");
+        if (!isGoogleDriveUrl(currentActiveUrl)) {
+          ev.preventDefault();
+          triggerDirectDownloadInPlace(currentActiveUrl, currentApkFileName);
+        }
+      });
+
+      if (queryRef) {
+        var refBox = document.getElementById("referralBox");
+        var refCodeEl = document.getElementById("refCodeText");
+        var copyBtn = document.getElementById("copyRefBtn");
+        refCodeEl.textContent = queryRef;
+        refBox.classList.add("show");
+        copyBtn.addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(queryRef).then(function () {
+              copyBtn.textContent = "Copied ✓";
+            });
+          }
+        });
+      }
+
+      // Immediate render with permanent GitHub Auto-Publish APK URL (zero delay!)
+      var initialUrl = queryApk || normalizeSafeDownloadUrl(DEFAULT_APK_URL);
+      if (initialUrl) {
+        applyReleaseState(initialUrl, queryVerRaw || DEFAULT_VERSION, "", false);
+      } else {
+        dlBtn.classList.add("disabled");
+        dlBtn.href = "#";
+        dlBtnLabel.textContent = "Checking Latest Circle Page Release...";
+      }
+
+      function probeLocalApk(path) {
+        return fetch(path, { method: "HEAD", cache: "no-store" })
+          .then(function (r) {
+            var ct = (r.headers.get("content-type") || "").toLowerCase();
+            return (r.ok && ct.indexOf("text/html") === -1) ? new URL(path, window.location.href).toString() : "";
+          })
+          .catch(function () { return ""; });
+      }
+      var localApkPromise = (!queryApk && typeof fetch === "function")
+        ? probeLocalApk("./CirclePage.apk").then(function (found) {
+            return found || probeLocalApk("./app-release.apk");
+          })
+        : Promise.resolve("");
+
+      function fetchGitHubLatestApkInfo() {
+        return fetch(GITHUB_LATEST_RELEASE_API, {
+          method: "GET",
+          mode: "cors",
+          cache: "no-store",
+          headers: { "Accept": "application/vnd.github+json" }
+        })
+          .then(function (resp) { return resp.ok ? resp.json() : null; })
+          .then(function (json) {
+            if (!json || !Array.isArray(json.assets)) return null;
+            var apkAsset = json.assets.find(function (a) {
+              return a && typeof a.name === "string" && /\.apk$/i.test(a.name);
+            });
+            if (!apkAsset) return null;
+            var updatedMs = Date.parse(apkAsset.updated_at || json.published_at || "") || 0;
+            var sizeBytes = Number(apkAsset.size) || 0;
+            return {
+              updatedAtMs: updatedMs,
+              sizeBytes: sizeBytes,
+              downloadUrl: normalizeSafeDownloadUrl(apkAsset.browser_download_url || DEFAULT_APK_URL)
+            };
+          })
+          .catch(function () { return null; });
+      }
+
+      // Sync live Firestore release notes + live GitHub green-tick APK status simultaneously
+      if (!queryApk && typeof fetch === "function") {
+        Promise.all([
+          localApkPromise,
+          fetch(FIRESTORE_LATEST_RELEASE_ENDPOINT, {
+            method: "GET",
+            mode: "cors",
+            cache: "no-store",
+          })
+            .then(function (resp) { return resp.ok ? resp.json() : null; })
+            .catch(function () { return null; }),
+          fetchGitHubLatestApkInfo()
+        ]).then(function (results) {
+          var localApkUrl = results[0];
+          var doc = results[1];
+          var ghInfo = results[2];
+
+          if (ghInfo && ghInfo.sizeBytes > 0 && statApkSizeEl) {
+            statApkSizeEl.textContent = (ghInfo.sizeBytes / (1024 * 1024)).toFixed(1) + " MB";
+          }
+
+          var fields = (doc && doc.fields) || {};
+          var liveUrlRaw = (fields.downloadUrl && fields.downloadUrl.stringValue) || "";
+          var liveVer = (fields.versionName && fields.versionName.stringValue) || "";
+          var liveNotes = (fields.releaseNotes && fields.releaseNotes.stringValue) || "";
+          var greenTickGateMs = extractGreenTickGateMillis(liveUrlRaw);
+          var isStillWaitingGreenTick = greenTickGateMs > 0 && (!ghInfo || ghInfo.updatedAtMs < greenTickGateMs);
+          var safeLiveUrl = normalizeSafeDownloadUrl(liveUrlRaw);
+
+          // Always prefer warning-free GitHub Releases direct APK over Google Drive
+          var defaultDirectUrl = (ghInfo && ghInfo.downloadUrl) || normalizeSafeDownloadUrl(DEFAULT_APK_URL);
+          var chosenUrl = (safeLiveUrl && !isGoogleDriveUrl(safeLiveUrl))
+            ? safeLiveUrl
+            : (localApkUrl || defaultDirectUrl || safeLiveUrl);
+
+          if (chosenUrl) {
+            if (isStillWaitingGreenTick) {
+              // Keep live current APK downloadable without showing unreleased version notes yet
+              applyReleaseState(chosenUrl, queryVerRaw || DEFAULT_VERSION, "", false);
+            } else {
+              applyReleaseState(chosenUrl, liveVer || queryVerRaw || DEFAULT_VERSION, liveNotes, Boolean(doc));
+            }
+          } else if (!initialUrl) {
+            applyReleaseState("", queryVerRaw || DEFAULT_VERSION, "", false);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
