@@ -596,7 +596,6 @@
           <span id="lvlPill1" class="lvl-pill active-l1">🔥 L1 Fast</span>
           <span id="lvlPill2" class="lvl-pill">⚡ L2 Surge</span>
           <span id="lvlPill3" class="lvl-pill">🚀 L3 Hyper</span>
-          <span id="lvlPill4" class="lvl-pill">💀 L4 Insane</span>
         </div>
       </div>
 
@@ -674,7 +673,7 @@
             <span>💣 🎮 🍷 🚬 📱 📺 🎰 🍺 😴 💀 🔥 🃏</span>
           </div>
           <div class="card-sub" id="overlayDesc" style="max-width:320px;font-size:10.5px;">
-            Levels shift automatically (Fast → Surge → Hyper → Insane). Watch out for ⚠️ trap decoys &amp; catch ⏳ for Focus Slow-Mo!
+            Levels shift automatically (Fast → Surge → Hyper). Watch out for ⚠️ trap decoys &amp; catch ⏳ for Focus Slow-Mo!
           </div>
           <button id="startPlayBtn" class="btn btn-primary" type="button" style="min-width:220px;padding:12px 20px;">▶ Play Full Screen</button>
         </div>
@@ -1115,8 +1114,18 @@
   }
 
   let state = loadState();
+  let saveStateTimer = null;
   function saveState() {
+    clearTimeout(saveStateTimer);
+    saveStateTimer = null;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function scheduleSaveState() {
+    if (saveStateTimer) return;
+    saveStateTimer = setTimeout(function () {
+      saveStateTimer = null;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }, 600);
   }
 
   function getMe() {
@@ -1483,7 +1492,7 @@
       p.tournamentScore = 0;
       p.eliminated = false;
     });
-    state.announcement = "🚀 Round 1 (Days 1–5) LIVE! Automatic Shifting Speed Levels (L1→L4 Insane) & surprise 2X/3X Frenzies armed!";
+    state.announcement = "🚀 Round 1 (Days 1–5) LIVE! Automatic Shifting Speed Levels (L1→L3 Hyper) & surprise 2X/3X Frenzies armed!";
     notifyHostAnnouncement("Study Rush Tournament Round 1 Started!", state.announcement);
     saveState();
     pushLiveTournamentState();
@@ -1642,7 +1651,7 @@
   let focusSlowMoLeft = 0; // Triggered by catching rare ⏳ Focus Hourglass!
   let runElapsedSec = 0;
 
-  // 4 Automatic Dynamic Levels — active & shifting unpredictably in BOTH Practice AND Tournament!
+  // 3 Automatic Dynamic Levels (L1 Fast → L2 Surge → L3 Hyper) — active & shifting automatically in BOTH Practice AND Tournament!
   const AUTO_LEVELS = [
     {
       id: 1,
@@ -1651,9 +1660,9 @@
       pillId: "lvlPill1",
       activeClass: "active-l1",
       color: "#7DD3FC",
-      speedFactor: 1.05,
-      gravity: 22,
-      maxRamp: 0.22,
+      speedFactor: 1.04,
+      gravity: 20,
+      maxRamp: 0.20,
       spawnBaseSec: 0.56,
       burstChance: 0.16,
       hazardChance: 0.38,
@@ -1662,8 +1671,8 @@
       goldenChance: 0.14,
       gemChance: 0.05,
       slowMoChance: 0.045,
-      swerveAmp: 56,
-      hitboxPad: 12,
+      swerveAmp: 54,
+      hitboxPad: 14,
       penalty: 4,
       streakBonus: 15,
       missSpecialBreaksStreak: false
@@ -1675,9 +1684,9 @@
       pillId: "lvlPill2",
       activeClass: "active-l2",
       color: "#FCD34D",
-      speedFactor: 1.24,
-      gravity: 38,
-      maxRamp: 0.26,
+      speedFactor: 1.22,
+      gravity: 34,
+      maxRamp: 0.24,
       spawnBaseSec: 0.48,
       burstChance: 0.26,
       hazardChance: 0.42,
@@ -1686,8 +1695,8 @@
       goldenChance: 0.16,
       gemChance: 0.08,
       slowMoChance: 0.06,
-      swerveAmp: 84,
-      hitboxPad: 10,
+      swerveAmp: 80,
+      hitboxPad: 13,
       penalty: 5,
       streakBonus: 20,
       missSpecialBreaksStreak: true
@@ -1699,50 +1708,26 @@
       pillId: "lvlPill3",
       activeClass: "active-l3",
       color: "#E9D5FF",
-      speedFactor: 1.44,
-      gravity: 54,
-      maxRamp: 0.30,
-      spawnBaseSec: 0.41,
-      burstChance: 0.36,
-      hazardChance: 0.46,
+      speedFactor: 1.40,
+      gravity: 48,
+      maxRamp: 0.26,
+      spawnBaseSec: 0.42,
+      burstChance: 0.34,
+      hazardChance: 0.45,
       decoyChance: 0.26,
-      phantomChance: 0.20,
+      phantomChance: 0.18,
       goldenChance: 0.17,
       gemChance: 0.11,
-      slowMoChance: 0.07,
-      swerveAmp: 112,
-      hitboxPad: 9,
+      slowMoChance: 0.075,
+      swerveAmp: 102,
+      hitboxPad: 13,
       penalty: 6,
       streakBonus: 25,
-      missSpecialBreaksStreak: true
-    },
-    {
-      id: 4,
-      shortTag: "L4",
-      label: "💀 Lv4 Insane",
-      pillId: "lvlPill4",
-      activeClass: "active-l4",
-      color: "#FCA5A5",
-      speedFactor: 1.66,
-      gravity: 72,
-      maxRamp: 0.34,
-      spawnBaseSec: 0.35,
-      burstChance: 0.45,
-      hazardChance: 0.50,
-      decoyChance: 0.30,
-      phantomChance: 0.28,
-      goldenChance: 0.18,
-      gemChance: 0.14,
-      slowMoChance: 0.08,
-      swerveAmp: 138,
-      hitboxPad: 8,
-      penalty: 8,
-      streakBonus: 35,
       missSpecialBreaksStreak: true
     }
   ];
 
-  let autoLevelIdx = 0; // 0..3 -> shifts automatically in BOTH Practice & Tournament!
+  let autoLevelIdx = 0; // 0..2 (L1..L3 max) -> shifts automatically in BOTH Practice & Tournament!
   function pickAutoLevelShiftSeconds() {
     // Dynamic unpredictable shifts every 6s–13s so players adapt smoothly!
     return Math.random() < 0.42
@@ -1750,15 +1735,15 @@
       : (8.5 + Math.random() * 4.5);
   }
   function pickNextAutoLevelIndex(currentIdx) {
-    // Weight higher intensity levels as run progresses, while always shifting to a DIFFERENT level
+    // Weight progression smoothly across L1, L2, and L3 (never exceeds L3), always shifting to a DIFFERENT level
     const r = Math.random();
     let weights;
-    if (runElapsedSec < 12) {
-      weights = [0.22, 0.44, 0.26, 0.08];
-    } else if (runElapsedSec < 32) {
-      weights = [0.10, 0.30, 0.38, 0.22];
+    if (runElapsedSec < 14) {
+      weights = [0.34, 0.46, 0.20];
+    } else if (runElapsedSec < 34) {
+      weights = [0.22, 0.42, 0.36];
     } else {
-      weights = [0.08, 0.22, 0.36, 0.34];
+      weights = [0.18, 0.38, 0.44];
     }
     const candidates = [];
     let totalW = 0;
@@ -1913,7 +1898,9 @@
 
   function pauseGame() {
     running = false;
+    saveState();
     flushLiveScoreSync();
+    updateHud();
     const fsPause = document.getElementById("fsPauseBtn");
     if (fsPause) fsPause.textContent = "▶";
   }
@@ -1967,6 +1954,8 @@
       y: -radius - 8 - Math.random() * 24,
       r: radius,
       vy: speedBase + Math.random() * 52 * heightScale * prof.speedFactor,
+      effVx: 0,
+      effVy: speedBase,
       gravity: prof.gravity * heightScale,
       vx: (Math.random() - 0.5) * (48 + prof.swerveAmp * 0.65),
       swerveAmp: (Math.random() < 0.72 ? prof.swerveAmp * (specialKind === "gem" ? 1.15 : 1.0) : 0),
@@ -2021,14 +2010,44 @@
     popups.push({ x: x, y: y, text: text, color: color, life: 0.9, vy: -64 });
   }
 
+  function distSqPointToSegment(px, py, ax, ay, bx, by) {
+    const abx = bx - ax;
+    const aby = by - ay;
+    const lenSq = abx * abx + aby * aby;
+    if (lenSq < 0.0001) {
+      const dx = px - bx;
+      const dy = py - by;
+      return dx * dx + dy * dy;
+    }
+    const t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / lenSq));
+    const cx = ax + t * abx;
+    const cy = ay + t * aby;
+    const dx = px - cx;
+    const dy = py - cy;
+    return dx * dx + dy * dy;
+  }
+
+  function updateFullScreenPillFast() {
+    const fsScore = document.getElementById("fsScorePill");
+    if (!fsScore) return;
+    const me = getMe();
+    const isTourney = getActivePlayMode() === "tournament";
+    const prof = getDifficultyProfile();
+    const mult = currentMultiplier();
+    const multTag = mult > 1 ? (" • ⚡" + mult + "X") : "";
+    const slowTag = focusSlowMoLeft > 0 ? " • ⏳" : "";
+    fsScore.textContent = "⭐ " + (isTourney ? me.tournamentScore : me.practiceScore) + " • 🔥 " + comboStreak + "/10 • " + prof.shortTag + multTag + slowTag;
+  }
+
   function handleArenaTap(clientX, clientY) {
     if (!running) return;
-    // Anti-Cheat: Strictly enforce max 12 taps/second (silent, no quiz popups)
+    // Anti-Cheat: Allow fast two-thumb human tapping up to 18/s while blocking autoclickers
     const now = performance.now();
     tapTimestamps = tapTimestamps.filter(function (t) { return now - t < 1000; });
-    if (tapTimestamps.length >= 12) {
+    if (tapTimestamps.length >= 18) {
       blockedAutoTaps++;
-      document.getElementById("antiCheatBadge").textContent = "🛡️ Anti-Cheat: 12/s cap active (" + blockedAutoTaps + " ignored)";
+      const badge = document.getElementById("antiCheatBadge");
+      if (badge) badge.textContent = "🛡️ Anti-Cheat: 18/s cap active (" + blockedAutoTaps + " ignored)";
       return;
     }
     tapTimestamps.push(now);
@@ -2038,92 +2057,134 @@
     const y = clientY - rect.top;
     const prof = getDifficultyProfile();
 
+    // Swept motion-trail hit detection: compensates for human reaction & touch latency on fast-moving items!
+    let bestGoodIdx = -1;
+    let bestGoodDistSq = Infinity;
+    let bestHazardIdx = -1;
+    let bestHazardDistSq = Infinity;
+
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
-      const dx = x - it.x;
-      const dy = y - it.y;
-      const hitRadius = it.r + prof.hitboxPad;
-      if (dx * dx + dy * dy <= hitRadius * hitRadius) {
-        items.splice(i, 1);
-        const me = getMe();
-        const mult = currentMultiplier();
-        const isTourney = getActivePlayMode() === "tournament";
+      const vxNow = it.effVx || it.vx || 0;
+      const vyNow = it.effVy || it.vy || 0;
+      const trailSec = it.isHazard ? 0.055 : 0.125;
+      const leadSec = it.isHazard ? 0.0 : 0.025;
+      const ax = it.x - vxNow * trailSec;
+      const ay = it.y - vyNow * trailSec;
+      const bx = it.x + vxNow * leadSec;
+      const by = it.y + vyNow * leadSec;
+      const dSq = distSqPointToSegment(x, y, ax, ay, bx, by);
+      const hitRadius = it.isHazard ? (it.r + 5) : (it.r + prof.hitboxPad + 12);
 
-        const beforeRanked = isTourney ? getTournamentRanked(false) : getPracticeRanked(false);
-        const beforeIdx = beforeRanked.findIndex(function (p) { return p.isUser; });
-        const beforeRival = beforeIdx > 0 ? beforeRanked[beforeIdx - 1] : null;
-
+      if (dSq <= hitRadius * hitRadius) {
         if (it.isHazard) {
-          const penalty = prof.penalty * mult;
-          comboStreak = 0;
-          if (isTourney) me.tournamentScore = Math.max(0, me.tournamentScore - penalty);
-          else me.practiceScore = Math.max(0, me.practiceScore - penalty);
-          scheduleLiveScoreSync(false);
-
-          sfxHazard();
-          triggerVibrate(150);
-          shakeTime = 0.26;
-          const flash = document.getElementById("redFlash");
-          flash.classList.add("hit");
-          setTimeout(function () { flash.classList.remove("hit"); }, 170);
-          spawnParticles(it.x, it.y, "#EF4444", 18);
-          const tag = it.decoyFlipped ? " DECOY!" : (it.isPhantom ? " PHANTOM!" : (mult > 1 ? " (" + mult + "X!)" : ""));
-          spawnPopup(it.x, it.y, "-" + penalty + tag, "#FCA5A5");
+          if (dSq < bestHazardDistSq) {
+            bestHazardDistSq = dSq;
+            bestHazardIdx = i;
+          }
         } else {
-          const basePts = it.specialKind === "gem" ? 20 : (it.specialKind === "turbo" ? 15 : (it.specialKind === "slowmo" ? 10 : 5));
-          const gain = basePts * mult;
-          comboStreak++;
-          let bonus = 0;
-          if (it.specialKind === "slowmo") {
-            focusSlowMoLeft = 3.6;
-            playTone(620, "sine", 0.14, 0.12, 0);
-            playTone(880, "sine", 0.18, 0.11, 0.08);
-            spawnPopup(it.x, it.y - 26, "⏳ FOCUS SLOW-MO!", "#22D3EE");
-          }
-          if (comboStreak >= 10) {
-            bonus = prof.streakBonus;
-            comboStreak = 0;
-            sfxBonus();
-            spawnPopup(it.x, it.y - 28, "+" + bonus + " STREAK BONUS!", "#FDE047");
-            showToast("🔥 10-Hit Streak! +" + bonus + " Bonus Points!");
-          } else {
-            sfxGood(comboStreak);
-          }
-          const totalGain = gain + bonus;
-          if (isTourney) me.tournamentScore += totalGain;
-          else me.practiceScore += totalGain;
-          scheduleLiveScoreSync(bonus > 0);
-
-          spawnParticles(it.x, it.y, it.color || "#38BDF8", it.specialKind ? 15 : 10);
-          spawnParticles(it.x, it.y, "#22C55E", 7);
-          const popTag = it.specialKind === "gem" ? " A+ GEM!"
-            : (it.specialKind === "turbo" ? " TURBO!" : (mult > 1 ? " (" + mult + "X)" : ""));
-          spawnPopup(it.x, it.y, "+" + gain + popTag, it.specialKind === "gem" ? "#7DD3FC" : (it.specialKind === "turbo" ? "#FDE047" : "#86EFAC"));
-
-          const afterRanked = isTourney ? getTournamentRanked(false) : getPracticeRanked(false);
-          const afterIdx = afterRanked.findIndex(function (p) { return p.isUser; });
-          if (beforeIdx > 0 && afterIdx >= 0 && afterIdx < beforeIdx) {
-            const newRank = afterIdx + 1;
-            const passedPlayer = afterRanked[afterIdx + 1] || beforeRival;
-            const passedName = passedPlayer ? passedPlayer.name : "your rival";
-            sfxOvertake();
-            triggerVibrate(55);
-            spawnParticles(it.x, it.y, "#FACC15", 14);
-            spawnPopup(it.x, it.y - 44, "🔥 RANK #" + newRank + "!", "#FDE047");
-            showOvertakeToast("🔥 OVERTAKEN! You just passed " + passedName + " for Rank #" + newRank + "!");
-            const rivalBarEl = document.getElementById("rivalBar");
-            if (rivalBarEl) {
-              rivalBarEl.classList.add("overtake-flash");
-              clearTimeout(chaseFlashTimer);
-              chaseFlashTimer = setTimeout(function () { rivalBarEl.classList.remove("overtake-flash"); }, 650);
-            }
-            chaseTracker = { mode: "", rivalId: "", startScore: 0 };
+          if (dSq < bestGoodDistSq) {
+            bestGoodDistSq = dSq;
+            bestGoodIdx = i;
           }
         }
-        saveState();
-        updateHud();
-        break;
       }
+    }
+
+    // Prioritize catching good/special items when a player taps near overlapping items
+    const hitIdx = bestGoodIdx >= 0 ? bestGoodIdx : bestHazardIdx;
+    if (hitIdx < 0) return;
+
+    const it = items[hitIdx];
+    items.splice(hitIdx, 1);
+    const me = getMe();
+    const mult = currentMultiplier();
+    const isTourney = getActivePlayMode() === "tournament";
+
+    if (it.isHazard) {
+      const penalty = prof.penalty * mult;
+      comboStreak = 0;
+      if (isTourney) me.tournamentScore = Math.max(0, me.tournamentScore - penalty);
+      else me.practiceScore = Math.max(0, me.practiceScore - penalty);
+      scheduleLiveScoreSync(false);
+
+      sfxHazard();
+      triggerVibrate(140);
+      shakeTime = 0.24;
+      const flash = document.getElementById("redFlash");
+      flash.classList.add("hit");
+      setTimeout(function () { flash.classList.remove("hit"); }, 165);
+      spawnParticles(it.x, it.y, "#EF4444", 16);
+      const tag = it.decoyFlipped ? " DECOY!" : (it.isPhantom ? " PHANTOM!" : (mult > 1 ? " (" + mult + "X!)" : ""));
+      spawnPopup(it.x, it.y, "-" + penalty + tag, "#FCA5A5");
+    } else {
+      const beforeScore = isTourney ? me.tournamentScore : me.practiceScore;
+      const basePts = it.specialKind === "gem" ? 20 : (it.specialKind === "turbo" ? 15 : (it.specialKind === "slowmo" ? 10 : 5));
+      const gain = basePts * mult;
+      comboStreak++;
+      let bonus = 0;
+      if (it.specialKind === "slowmo") {
+        focusSlowMoLeft = 3.6;
+        playTone(620, "sine", 0.14, 0.12, 0);
+        playTone(880, "sine", 0.18, 0.11, 0.08);
+        spawnPopup(it.x, it.y - 26, "⏳ FOCUS SLOW-MO!", "#22D3EE");
+      }
+      if (comboStreak >= 10) {
+        bonus = prof.streakBonus;
+        comboStreak = 0;
+        sfxBonus();
+        spawnPopup(it.x, it.y - 28, "+" + bonus + " STREAK BONUS!", "#FDE047");
+        showToast("🔥 10-Hit Streak! +" + bonus + " Bonus Points!");
+      } else {
+        sfxGood(comboStreak);
+      }
+      const totalGain = gain + bonus;
+      const afterScore = beforeScore + totalGain;
+      if (isTourney) me.tournamentScore = afterScore;
+      else me.practiceScore = afterScore;
+      scheduleLiveScoreSync(bonus > 0);
+
+      spawnParticles(it.x, it.y, it.color || "#38BDF8", it.specialKind ? 14 : 9);
+      spawnParticles(it.x, it.y, "#22C55E", 6);
+      const popTag = it.specialKind === "gem" ? " A+ GEM!"
+        : (it.specialKind === "turbo" ? " TURBO!" : (mult > 1 ? " (" + mult + "X)" : ""));
+      spawnPopup(it.x, it.y, "+" + gain + popTag, it.specialKind === "gem" ? "#7DD3FC" : (it.specialKind === "turbo" ? "#FDE047" : "#86EFAC"));
+
+      // Lightweight overtake check without full leaderboard sorting on every tap
+      let passedRival = null;
+      for (let p = 0; p < state.players.length; p++) {
+        const pl = state.players[p];
+        if (pl.isUser) continue;
+        if (isTourney && (!pl.registered || pl.eliminated)) continue;
+        const plScore = isTourney ? pl.tournamentScore : pl.practiceScore;
+        if (plScore >= beforeScore && plScore < afterScore) {
+          passedRival = pl;
+          break;
+        }
+      }
+      if (passedRival) {
+        const afterRanked = isTourney ? getTournamentRanked(false) : getPracticeRanked(false);
+        const afterIdx = afterRanked.findIndex(function (p) { return p.isUser; });
+        const newRank = afterIdx >= 0 ? (afterIdx + 1) : 1;
+        sfxOvertake();
+        triggerVibrate(55);
+        spawnParticles(it.x, it.y, "#FACC15", 14);
+        spawnPopup(it.x, it.y - 44, "🔥 RANK #" + newRank + "!", "#FDE047");
+        showOvertakeToast("🔥 OVERTAKEN! You just passed " + passedRival.name + " for Rank #" + newRank + "!");
+        const rivalBarEl = document.getElementById("rivalBar");
+        if (rivalBarEl) {
+          rivalBarEl.classList.add("overtake-flash");
+          clearTimeout(chaseFlashTimer);
+          chaseFlashTimer = setTimeout(function () { rivalBarEl.classList.remove("overtake-flash"); }, 650);
+        }
+        chaseTracker = { mode: "", rivalId: "", startScore: 0 };
+      }
+    }
+    scheduleSaveState();
+    if (isArenaFullScreen) {
+      updateFullScreenPillFast();
+    } else {
+      updateHud();
     }
   }
 
@@ -2178,7 +2239,7 @@
     ctx.strokeStyle = focusSlowMoLeft > 0
       ? "rgba(34,211,238,0.14)"
       : (currentMultiplier() > 1 ? "rgba(250,204,21,0.09)"
-        : (activeProfForBg.id >= 4 ? "rgba(239,68,68,0.09)" : "rgba(56,189,248,0.06)"));
+        : (activeProfForBg.id >= 3 ? "rgba(192,132,252,0.08)" : "rgba(56,189,248,0.06)"));
     ctx.lineWidth = 1;
     for (let gx = 40; gx < w; gx += 52) {
       ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
@@ -2187,17 +2248,16 @@
       ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
     }
 
-    // Dynamic vertical speed lines during Hyper / Insane levels!
+    // Dynamic vertical speed lines during Lv3 Hyper!
     if (running && activeProfForBg.id >= 3 && focusSlowMoLeft <= 0) {
-      ctx.strokeStyle = activeProfForBg.id === 4 ? "rgba(248,113,113,0.16)" : "rgba(192,132,252,0.14)";
+      ctx.strokeStyle = "rgba(192,132,252,0.14)";
       ctx.lineWidth = 1.5;
-      const lineCount = activeProfForBg.id === 4 ? 10 : 6;
-      for (let s = 0; s < lineCount; s++) {
+      for (let s = 0; s < 6; s++) {
         const sx = ((s * 97 + Math.floor(ts * 0.08)) % Math.max(100, w));
-        const sy = ((s * 173 + ts * 0.65) % Math.max(120, h));
+        const sy = ((s * 173 + ts * 0.55) % Math.max(120, h));
         ctx.beginPath();
         ctx.moveTo(sx, sy);
-        ctx.lineTo(sx, sy + (activeProfForBg.id === 4 ? 54 : 34));
+        ctx.lineTo(sx, sy + 34);
         ctx.stroke();
       }
     }
@@ -2255,9 +2315,13 @@
         const it = items[i];
         it.age += dt;
         it.vy += (it.gravity || 0) * speedWaveMult * slowMoFactor * dt;
-        it.y += it.vy * speedWaveMult * slowMoFactor * dt;
+        const effVy = it.vy * speedWaveMult * slowMoFactor;
         const swerveVel = it.swerveAmp > 0 ? Math.cos(it.age * it.swerveFreq) * it.swerveAmp : 0;
-        it.x += (it.vx + swerveVel) * slowMoFactor * dt;
+        const effVx = (it.vx + swerveVel) * slowMoFactor;
+        it.effVx = effVx;
+        it.effVy = effVy;
+        it.y += effVy * dt;
+        it.x += effVx * dt;
         it.rot += it.vrot * slowMoFactor * dt;
 
         // Shapeshifter decoy flips into a Hazard mid-fall!
