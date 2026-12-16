@@ -292,6 +292,27 @@
   .diff-btn.active-normal { background: rgba(56,189,248,0.2); color: #7DD3FC; border-color: rgba(56,189,248,0.5); }
   .diff-btn.active-hard { background: rgba(245,158,11,0.24); color: #FCD34D; border-color: rgba(245,158,11,0.6); }
   .diff-btn.active-pro { background: rgba(239,68,68,0.25); color: #FCA5A5; border-color: rgba(239,68,68,0.65); }
+  .tourney-shift-bar {
+    display: none; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    background: linear-gradient(90deg, rgba(245,158,11,0.16), rgba(168,85,247,0.18));
+    border: 1px solid rgba(245,158,11,0.48); border-radius: 12px; padding: 6px 10px;
+    font-size: 11px; font-weight: 800; color: #FDE68A;
+  }
+  .tourney-shift-bar.show { display: flex; }
+  .shift-chips { display: flex; align-items: center; gap: 5px; }
+  .shift-chip {
+    padding: 4px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
+    border: 1px solid rgba(148,163,184,0.28); color: var(--muted); background: rgba(15,23,42,0.65);
+    transition: all 0.2s ease;
+  }
+  .shift-chip.active-hard {
+    background: rgba(245,158,11,0.28); color: #FCD34D; border-color: #F59E0B;
+    box-shadow: 0 0 10px rgba(245,158,11,0.35);
+  }
+  .shift-chip.active-pro {
+    background: rgba(239,68,68,0.28); color: #FCA5A5; border-color: #EF4444;
+    box-shadow: 0 0 12px rgba(239,68,68,0.45);
+  }
   .lb-score { font-weight: 900; color: #38BDF8; font-size: 13px; white-space: nowrap; }
 
   .elim-line {
@@ -331,11 +352,6 @@
     display: flex; flex-direction: column; gap: 12px;
     box-shadow: 0 24px 60px rgba(0,0,0,0.65);
   }
-  .quiz-opt {
-    text-align: left; justify-content: flex-start; width: 100%;
-    background: rgba(30,41,59,0.85); color: #F8FAFC; border: 1px solid var(--border);
-  }
-  .quiz-opt:hover { border-color: #38BDF8; }
 
   .demo-drawer {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
@@ -467,11 +483,21 @@
         <span id="arenaRoundBadge" class="pill">Career Mode</span>
       </div>
 
-      <!-- Difficulty Selector (Not Just Easy Clicking!) -->
-      <div class="diff-bar" role="group" aria-label="Game Difficulty">
+      <!-- Difficulty Selector (Practice Mode) -->
+      <div id="diffBar" class="diff-bar" role="group" aria-label="Game Difficulty">
         <button id="diffNormalBtn" class="diff-btn" type="button">🍃 Normal</button>
-        <button id="diffHardBtn" class="diff-btn active-hard" type="button">🔥 Hard (Swerve + Quizzes)</button>
-        <button id="diffProBtn" class="diff-btn" type="button">⚡ Pro KCSE</button>
+        <button id="diffHardBtn" class="diff-btn active-hard" type="button">🔥 Hard</button>
+        <button id="diffProBtn" class="diff-btn" type="button">⚡ Grandmaster</button>
+      </div>
+
+      <!-- Tournament Irregular Shift Strip (Hard & Grandmaster ONLY — No Normal Mode!) -->
+      <div id="tourneyShiftBar" class="tourney-shift-bar" aria-live="polite">
+        <span id="tourneyShiftCaption">⚡ Tournament Live Shift (Irregular):</span>
+        <div class="shift-chips">
+          <span id="shiftChipHard" class="shift-chip active-hard">🔥 Hard</span>
+          <span style="opacity:0.7;">⇄</span>
+          <span id="shiftChipPro" class="shift-chip">⚡ Grandmaster</span>
+        </div>
       </div>
 
       <!-- Frenzy Active Strip (Registered Tournament Players Only) -->
@@ -538,27 +564,25 @@
 
         <!-- 10-Min Mandatory Cooldown Overlay -->
         <div id="cooldownOverlay" class="arena-overlay">
-          <div style="font-size:34px;">⏱️🧠</div>
+          <div style="font-size:34px;">⏱️☕</div>
           <div style="font-size:18px;font-weight:900;color:#FCD34D;">10-Minute Cooldown Active</div>
           <div style="font-size:32px;font-weight:900;color:#38BDF8;" id="cooldownClock">10:00</div>
           <div class="card-sub" style="max-width:330px;">
-            You completed your 30-minute active play cycle! Rest your eyes or answer <b>5 quick revision questions</b> correctly to shave <b>2 minutes</b> off your wait.
+            You completed your 30-minute active Tournament cycle! Take a quick breather or warm up your reflexes in Practice Mode while the timer resets.
           </div>
-          <button id="openRevisionQuizBtn" class="btn btn-gold" type="button">📘 Practice Revision Questions (-2 min)</button>
-          <button id="cooldownSwitchPracticeBtn" class="btn btn-outline btn-sm" type="button">Play Practice Mode While Waiting</button>
+          <button id="cooldownSwitchPracticeBtn" class="btn btn-primary btn-sm" type="button">🎯 Play Practice Mode While Waiting</button>
         </div>
       </div>
 
       <div class="btn-row">
         <button id="pauseResumeBtn" class="btn btn-outline" type="button">▶ Start</button>
-        <button id="triggerBrainSprintBtn" class="btn btn-purple" type="button">🧠 Brain Sprint (+35)</button>
         <button id="practiceShareBtn" class="btn btn-green" type="button">📲 Share Rank</button>
       </div>
 
       <div class="legend-row">
         <span>✅ Good (+5) • 🌟 Turbo (+15)</span>
-        <span>❌ Hazards (-3) • ⚠️ Decoy Flips!</span>
-        <span id="speedPaceBadge">🔥 Mode: Hard (1.2x)</span>
+        <span>❌ Hazards (-3/-5) • ⚠️ Decoy Flips!</span>
+        <span id="speedPaceBadge">🔥 Hard • 1.2x</span>
         <span id="inputModeBadge">🖱️ Mouse &amp; 👆 Touch Ready</span>
         <span id="antiCheatBadge">🛡️ Anti-Cheat: 12 taps/s max</span>
       </div>
@@ -681,51 +705,6 @@
   </section>
 </div>
 
-<!-- ==================== REVISION QUIZ MINI-MODAL (COOLDOWN -2 MIN) ==================== -->
-<div id="revisionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="revModalTitle">
-  <div class="modal-box">
-    <div class="card-title">
-      <span id="revModalTitle">📘 Revision Sprint (Shave 2 Minutes!)</span>
-      <span id="revProgressPill" class="pill gold">0 / 5 Correct</span>
-    </div>
-    <div id="revQuestionText" style="font-size:15px;font-weight:800;line-height:1.45;"></div>
-    <div id="revOptions" style="display:flex;flex-direction:column;gap:8px;"></div>
-    <div id="revFeedback" class="card-sub" style="min-height:18px;"></div>
-    <button id="closeRevModalBtn" class="btn btn-outline btn-sm" type="button">Close</button>
-  </div>
-</div>
-
-<!-- ==================== ANTI-CHEAT 5-SECOND VERIFICATION POP-UP ==================== -->
-<div id="antiCheatModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="acTitle">
-  <div class="modal-box" style="border-color:#F59E0B;">
-    <div class="card-title">
-      <span id="acTitle">🛡️ Quick Human Check!</span>
-      <span id="acTimerPill" class="pill red">5s</span>
-    </div>
-    <div class="card-sub">Answer within 5 seconds to confirm fair human play and continue your session:</div>
-    <div id="acQuestionText" style="font-size:18px;font-weight:900;text-align:center;color:#FDE047;"></div>
-    <div id="acOptions" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;"></div>
-  </div>
-</div>
-
-<!-- ==================== MID-GAME BRAIN SPRINT CHALLENGE (TYPING & HARD EXAM QUIZ) ==================== -->
-<div id="brainSprintModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bsTitle">
-  <div class="modal-box" style="border-color:#A855F7;">
-    <div class="card-title">
-      <span id="bsTitle">⚡ Brain Sprint Challenge!</span>
-      <span id="bsTimerPill" class="pill purple">12s</span>
-    </div>
-    <div id="bsSubtitle" class="card-sub">Solve fast for <b>+35 BONUS PTS</b> &amp; +3 Streak! Wrong or timeout = -12 pts!</div>
-    <div id="bsQuestionText" style="font-size:17px;font-weight:900;line-height:1.45;color:#F8FAFC;"></div>
-    <div id="bsTypeWrap" style="display:none;flex-direction:column;gap:8px;">
-      <input id="bsTypeInput" type="text" placeholder="Type exact answer here..." autocomplete="off" />
-      <button id="bsTypeSubmitBtn" class="btn btn-gold" type="button">✅ Submit Exact Answer</button>
-    </div>
-    <div id="bsOptions" style="display:flex;flex-direction:column;gap:8px;"></div>
-    <div id="bsFeedback" class="card-sub" style="min-height:18px;font-weight:800;"></div>
-  </div>
-</div>
-
 <!-- ==================== COLLAPSIBLE DEV / DEMO TOOLBAR (ADMIN ONLY) ==================== -->
 <div id="demoDrawer" class="demo-drawer" style="display:none;">
   <div class="demo-inner">
@@ -741,8 +720,7 @@
       <button class="btn btn-outline btn-sm" id="demoJumpR3" type="button">Jump Round 3</button>
       <button class="btn btn-gold btn-sm" id="demoFrenzy2x" type="button">⚡ Test 2X Frenzy</button>
       <button class="btn btn-purple btn-sm" id="demoFrenzy3x" type="button">🔥 Test 3X Frenzy</button>
-      <button class="btn btn-outline btn-sm" id="demoCooldown" type="button">⏳ Test Cooldown Quiz</button>
-      <button class="btn btn-outline btn-sm" id="demoAntiCheat" type="button">🛡️ Test 5s Check</button>
+      <button class="btn btn-outline btn-sm" id="demoCooldown" type="button">⏳ Test 10m Cooldown</button>
       <button class="btn btn-outline btn-sm" id="demoClusterRivals" type="button">🔥 Close Rivals (Test Overtakes)</button>
       <button class="btn btn-green btn-sm" id="demoWinTop5" type="button">🏆 Simulate Top 5 Win</button>
     </div>
@@ -779,21 +757,6 @@
     "N.", "K.", "W.", "O.", "M.", "C.", "A.", "J.", "B.", "G.", "R.", "T.", "S.", "P.", "L."
   ];
 
-  const REVISION_BANK = [
-    { q: "What is the SI unit of electrical resistance?", opts: ["Volt", "Ohm (Ω)", "Ampere", "Watt"], ans: 1 },
-    { q: "In photosynthesis, which gas is absorbed by green plants?", opts: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"], ans: 2 },
-    { q: "Solve for x: 3x + 7 = 22", opts: ["3", "5", "6", "7"], ans: 1 },
-    { q: "Which organ pumps oxygenated blood to the entire body?", opts: ["Liver", "Kidney", "Heart", "Lungs"], ans: 2 },
-    { q: "What is 15% of 200?", opts: ["20", "25", "30", "35"], ans: 2 },
-    { q: "Which gas makes up about 78% of Earth's atmosphere?", opts: ["Oxygen", "Nitrogen", "Argon", "CO₂"], ans: 1 },
-    { q: "In Kenya, which body sets the KCSE national exams?", opts: ["KICD", "KNEC", "TSC", "CUE"], ans: 1 },
-    { q: "What is the square root of 144?", opts: ["11", "12", "13", "14"], ans: 1 },
-    { q: "Newton's Second Law states that F = ?", opts: ["m / a", "m × a", "m + a", "v × t"], ans: 1 },
-    { q: "Which organelle is known as the powerhouse of the cell?", opts: ["Nucleus", "Ribosome", "Mitochondrion", "Vacuole"], ans: 2 },
-    { q: "Simplify: 2³ × 2²", opts: ["16", "24", "32", "64"], ans: 2 },
-    { q: "What is the chemical symbol for Sodium?", opts: ["So", "Sd", "Na", "S"], ans: 2 }
-  ];
-
   const PRIZE_TABLE = ["KSh 5,000", "KSh 3,000", "KSh 2,000", "KSh 1,000", "KSh 500"];
 
   const AUTHORIZED_ADMIN_EMAIL = "eddyisrael998@gmail.com";
@@ -808,6 +771,7 @@
     const safeInitialTab = (!verifiedAdmin && requestedTab === "admin") ? "practice" : requestedTab;
     const rawReal = Array.isArray(raw.realStudents) ? raw.realStudents : [];
     return {
+      playerUid: String(raw.playerUid || "").trim().slice(0, 80),
       playerName: (raw.playerName || params.get("name") || "Student Player").trim().slice(0, 28) || "Student Player",
       playerEmail: rawEmail,
       isAdmin: verifiedAdmin,
@@ -827,33 +791,30 @@
     };
   }
 
-  function hashStringScore(str) {
-    let h = 2166136261;
-    const s = String(str || "student");
-    for (let i = 0; i < s.length; i++) {
-      h ^= s.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return Math.abs(h);
-  }
-
-  function buildRealStudentEntry(rs) {
+  function buildRealStudentEntry(rs, activeSeason) {
     if (!rs) return null;
     const name = String(rs.name || rs.displayName || "").trim().slice(0, 32);
     if (!name) return null;
-    const uid = String(rs.uid || rs.id || name.toLowerCase().replace(/[^a-z0-9]+/g, "_")).slice(0, 64);
-    const providedScore = Number(rs.practiceScore || rs.score || 0);
-    const computedScore = providedScore > 0 ? Math.round(providedScore) : (260 + (hashStringScore(uid + name) % 1350));
+    const rawUid = String(rs.uid || rs.id || name.toLowerCase().replace(/[^a-z0-9]+/g, "_")).trim().slice(0, 64);
+    const practiceScore = Math.max(0, Math.round(Number(rs.practiceScore || rs.score || 0)));
+    const entrySeason = Math.max(1, Math.round(Number(rs.tournamentSeason || 1)));
+    const sameSeason = !activeSeason || entrySeason === activeSeason;
+    const tournamentScore = sameSeason ? Math.max(0, Math.round(Number(rs.tournamentScore || 0))) : 0;
+    const registered = Boolean(rs.registered) && sameSeason;
+    const hofCount = Math.max(0, Math.round(Number(rs.hofCount || 0)));
     return {
-      id: "real_" + uid,
+      id: "real_" + rawUid,
+      uid: rawUid,
       name: name,
       university: String(rs.university || "").trim().slice(0, 48),
       course: String(rs.course || "").trim().slice(0, 48),
-      practiceScore: computedScore,
-      tournamentScore: Math.round(computedScore * 0.25),
-      registered: true,
+      practiceScore: practiceScore,
+      tournamentScore: tournamentScore,
+      registered: registered,
+      tournamentSeason: entrySeason,
       eliminated: false,
-      hofCount: computedScore > 1200 ? 1 : 0,
+      hofCount: hofCount,
+      hasLiveScore: Boolean(rs.hasLiveScore) || practiceScore > 0 || tournamentScore > 0,
       isUser: false,
       isRealUser: true
     };
@@ -863,20 +824,41 @@
     if (!targetState || !Array.isArray(realList) || realList.length === 0) return;
     const me = targetState.players.find(function (p) { return p.isUser; });
     const meNameLower = me ? me.name.trim().toLowerCase() : "";
+    const activeSeason = targetState.seasonNumber || 1;
     const byId = {};
     targetState.players.forEach(function (p) { byId[p.id] = p; });
+
     realList.forEach(function (raw) {
-      const entry = buildRealStudentEntry(raw);
+      const entry = buildRealStudentEntry(raw, activeSeason);
       if (!entry) return;
-      if (meNameLower && entry.name.toLowerCase() === meNameLower) return;
-      if (byId[entry.id]) {
-        byId[entry.id].name = entry.name;
-        byId[entry.id].university = entry.university;
-        byId[entry.id].course = entry.course;
-        byId[entry.id].isRealUser = true;
-        if (Number(raw.practiceScore || 0) > byId[entry.id].practiceScore) {
-          byId[entry.id].practiceScore = Number(raw.practiceScore);
+      const isMeByUid = HOST.playerUid && entry.uid === HOST.playerUid;
+      const isMeByName = !HOST.playerUid && meNameLower && entry.name.toLowerCase() === meNameLower;
+      if (isMeByUid || isMeByName) {
+        if (me) {
+          me.uid = entry.uid || me.uid;
+          me.hasLiveScore = true;
+          if (entry.practiceScore > me.practiceScore) me.practiceScore = entry.practiceScore;
+          if (entry.tournamentSeason === activeSeason) {
+            if (entry.registered) me.registered = true;
+            if (entry.tournamentScore > me.tournamentScore) me.tournamentScore = entry.tournamentScore;
+          }
+          if (entry.hofCount > (me.hofCount || 0)) me.hofCount = entry.hofCount;
         }
+        return;
+      }
+      if (byId[entry.id]) {
+        const existing = byId[entry.id];
+        existing.uid = entry.uid;
+        existing.name = entry.name;
+        existing.university = entry.university;
+        existing.course = entry.course;
+        existing.isRealUser = true;
+        existing.hasLiveScore = entry.hasLiveScore;
+        existing.practiceScore = entry.practiceScore;
+        existing.tournamentScore = entry.tournamentScore;
+        existing.registered = entry.registered;
+        existing.tournamentSeason = entry.tournamentSeason;
+        existing.hofCount = entry.hofCount;
       } else {
         targetState.players.push(entry);
         byId[entry.id] = entry;
@@ -884,12 +866,12 @@
     });
   }
 
-  const MOCK_DATA_VERSION = 3;
+  const MOCK_DATA_VERSION = 4;
 
   function generateMockPlayers() {
     const rnd = seededRandom(202607);
     const list = [];
-    // 120 realistic Kenyan students with closely staggered scores so overtaking happens frequently during play & testing
+    // 120 community rivals with closely staggered scores so overtaking happens frequently during play
     let cursor = 95;
     for (let i = 0; i < 120; i++) {
       const fn = KENYAN_FIRST[i % KENYAN_FIRST.length];
@@ -918,12 +900,14 @@
     const bots = generateMockPlayers();
     const user = {
       id: "me_student",
+      uid: HOST.playerUid || "",
       name: HOST.playerName,
-      practiceScore: 440,
+      practiceScore: 0,
       tournamentScore: 0,
       registered: false,
       eliminated: false,
       hofCount: 0,
+      hasLiveScore: true,
       isUser: true,
       isRealUser: true
     };
@@ -933,7 +917,8 @@
       activeTab: HOST.initialTab === "admin" ? "admin" : (HOST.initialTab === "tournament" ? "tournament" : "practice"),
       lbView: "practice",
       lbFilter: "all", // "all" | "real"
-      difficulty: "hard", // "normal" | "hard" | "pro"
+      difficulty: "hard", // Practice: "normal" | "hard" | "pro"
+      tournamentDifficulty: "hard", // Tournament ONLY: "hard" | "pro" (shifts irregularly!)
       soundOn: true,
       adminUnlocked: HOST.isAdmin,
       phase: "IDLE",
@@ -947,7 +932,6 @@
       nextAutoFrenzyAtMs: 0,
       sessionPlaySecondsLeft: 30 * 60,
       cooldownSecondsLeft: 0,
-      activePlayForCheckSec: 0,
       extraRegistrantsCount: 222,
       players: [user].concat(bots),
       winners: [],
@@ -970,10 +954,15 @@
       if (!parsed.autoFrenzyPace) parsed.autoFrenzyPace = "balanced";
       if (typeof parsed.nextAutoFrenzyAtMs !== "number") parsed.nextAutoFrenzyAtMs = 0;
       if (!parsed.difficulty) parsed.difficulty = "hard";
+      if (parsed.tournamentDifficulty !== "hard" && parsed.tournamentDifficulty !== "pro") {
+        parsed.tournamentDifficulty = "hard";
+      }
       if (!parsed.lbFilter) parsed.lbFilter = "all";
       const me = parsed.players.find(function (p) { return p.isUser; });
       if (me) {
         me.isRealUser = true;
+        me.hasLiveScore = true;
+        if (HOST.playerUid) me.uid = HOST.playerUid;
         if (HOST.playerName && HOST.playerName !== "Student Player") {
           me.name = HOST.playerName;
         }
@@ -1008,13 +997,155 @@
     return state.players.find(function (p) { return p.isUser; }) || state.players[0];
   }
 
-  // Live host updater so real Circle Page students appear on Practice Leaderboard immediately after Firestore loads!
+  // ==================== REAL-TIME FIRESTORE BRIDGE SYNC ====================
+  let scoreSyncTimer = null;
+  let lastSyncedKey = "";
+
+  function flushLiveScoreSync() {
+    clearTimeout(scoreSyncTimer);
+    scoreSyncTimer = null;
+    try {
+      const me = getMe();
+      if (!me) return;
+      const pScore = Math.max(0, Math.round(me.practiceScore || 0));
+      const tScore = Math.max(0, Math.round(me.tournamentScore || 0));
+      const reg = !!me.registered;
+      const season = Math.max(1, Math.round(state.seasonNumber || 1));
+      const hof = Math.max(0, Math.round(me.hofCount || 0));
+      const syncKey = pScore + "|" + tScore + "|" + reg + "|" + season + "|" + hof;
+      if (syncKey === lastSyncedKey) return;
+      lastSyncedKey = syncKey;
+      if (window.CirclePageGameBridge && typeof window.CirclePageGameBridge.syncMyScore === "function") {
+        window.CirclePageGameBridge.syncMyScore(pScore, tScore, reg, season, hof);
+      } else if (window.CirclePageGameBridge && typeof window.CirclePageGameBridge.onPracticeScoreChanged === "function") {
+        window.CirclePageGameBridge.onPracticeScoreChanged(pScore);
+      }
+    } catch (e) {}
+  }
+
+  function scheduleLiveScoreSync(immediate) {
+    if (immediate) {
+      flushLiveScoreSync();
+      return;
+    }
+    if (scoreSyncTimer) return;
+    scoreSyncTimer = setTimeout(flushLiveScoreSync, 1200);
+  }
+
+  function pushLiveTournamentState() {
+    if (!HOST.isAdmin) return;
+    try {
+      if (window.CirclePageGameBridge && typeof window.CirclePageGameBridge.syncTournamentState === "function") {
+        const now = Date.now();
+        const phaseEndsAt = state.phaseSecondsLeft > 0 ? (now + state.phaseSecondsLeft * 1000) : 0;
+        const frenzyEndsAt = state.frenzySecondsLeft > 0 ? (now + state.frenzySecondsLeft * 1000) : 0;
+        window.CirclePageGameBridge.syncTournamentState(
+          String(state.phase || "IDLE"),
+          Math.max(1, Math.round(state.seasonNumber || 1)),
+          phaseEndsAt,
+          Math.max(1, Math.min(3, Math.round(state.frenzyMultiplier || 1))),
+          frenzyEndsAt,
+          String(state.announcement || ""),
+          JSON.stringify(state.winners || [])
+        );
+      }
+    } catch (e) {}
+  }
+
+  function applyRemoteTournamentState(remote, isInitial) {
+    if (!remote || typeof remote !== "object" || !remote.phase) return;
+    const validPhases = ["IDLE", "REGISTRATION_OPEN", "ROUND_1", "ROUND_2", "ROUND_3", "ENDED"];
+    if (validPhases.indexOf(remote.phase) < 0) return;
+
+    const prevPhase = state.phase;
+    const prevSeason = state.seasonNumber;
+    const remoteSeason = Math.max(1, Math.round(Number(remote.seasonNumber || 1)));
+    const me = getMe();
+
+    if (remoteSeason !== prevSeason) {
+      state.seasonNumber = remoteSeason;
+      state.userClaimSubmitted = false;
+      state.cooldownSecondsLeft = 0;
+      state.sessionPlaySecondsLeft = 30 * 60;
+      state.players.forEach(function (p) {
+        p.tournamentScore = 0;
+        p.eliminated = false;
+        if (p.isUser) p.registered = false;
+        else if (!p.isRealUser) p.registered = true;
+      });
+    }
+
+    if (remote.phase !== prevPhase) {
+      if (remote.phase === "REGISTRATION_OPEN") {
+        state.winners = [];
+        state.userClaimSubmitted = false;
+        state.players.forEach(function (p) {
+          p.tournamentScore = 0;
+          p.eliminated = false;
+          if (!p.isUser && !p.isRealUser) p.registered = true;
+        });
+      } else if (remote.phase === "ROUND_1" || remote.phase === "ROUND_2" || remote.phase === "ROUND_3") {
+        if (prevPhase === "REGISTRATION_OPEN" || prevPhase === "ROUND_1" || prevPhase === "ROUND_2") {
+          state.sessionPlaySecondsLeft = 30 * 60;
+          state.cooldownSecondsLeft = 0;
+          if (me && remote.phase === "ROUND_1" && prevPhase === "REGISTRATION_OPEN") {
+            me.tournamentScore = 0;
+            me.eliminated = false;
+            scheduleLiveScoreSync(true);
+          }
+        }
+      }
+    }
+
+    state.phase = remote.phase;
+    const now = Date.now();
+    const phaseEndsAt = Number(remote.phaseEndsAtMillis || 0);
+    if (phaseEndsAt > now) {
+      state.phaseSecondsLeft = Math.max(0, Math.round((phaseEndsAt - now) / 1000));
+    } else if (remote.phase === "IDLE" || remote.phase === "REGISTRATION_OPEN" || remote.phase === "ENDED") {
+      state.phaseSecondsLeft = 0;
+    }
+
+    const frenzyEndsAt = Number(remote.frenzyEndsAtMillis || 0);
+    if (frenzyEndsAt > now && Number(remote.frenzyMultiplier || 1) > 1) {
+      const prevFrenzy = state.frenzySecondsLeft;
+      state.frenzyMultiplier = Number(remote.frenzyMultiplier) === 3 ? 3 : 2;
+      state.frenzySecondsLeft = Math.max(1, Math.round((frenzyEndsAt - now) / 1000));
+      if (!isInitial && prevFrenzy <= 0 && me && me.registered) {
+        sfxFrenzy();
+        showToast("⚡ LIVE " + state.frenzyMultiplier + "X FRENZY ACTIVE!");
+      }
+    } else {
+      state.frenzyMultiplier = 1;
+      state.frenzySecondsLeft = 0;
+    }
+
+    if (typeof remote.announcement === "string") {
+      state.announcement = remote.announcement;
+    }
+    if (Array.isArray(remote.winners) && remote.winners.length > 0) {
+      state.winners = remote.winners;
+    } else if (remote.phase !== "ENDED") {
+      state.winners = [];
+    }
+
+    saveState();
+    if (!isInitial) renderAll();
+  }
+
+  // Live host updaters so real Circle Page students' points & Official Tournament updates reflect in real time!
   window.__updateStudyRushRealStudents = function (list) {
     if (!Array.isArray(list)) return;
-    try { localStorage.setItem("circlepage_real_students_cache_v1", JSON.stringify(list.slice(0, 80))); } catch (e) {}
+    try { localStorage.setItem("circlepage_real_students_cache_v1", JSON.stringify(list.slice(0, 120))); } catch (e) {}
     mergeRealStudentsIntoState(state, list);
     saveState();
-    renderAll();
+    updateHud();
+    renderLeaderboards();
+    if (HOST.isAdmin) renderAdminPanel();
+  };
+
+  window.__updateStudyRushTournamentState = function (remote) {
+    applyRemoteTournamentState(remote, false);
   };
 
   // Load any cached real students (for PC Web standalone/iframe mode) & listen for live postMessage updates
@@ -1032,6 +1163,8 @@
     try {
       if (ev && ev.data && ev.data.type === "STUDY_RUSH_REAL_STUDENTS" && Array.isArray(ev.data.students)) {
         window.__updateStudyRushRealStudents(ev.data.students);
+      } else if (ev && ev.data && ev.data.type === "STUDY_RUSH_TOURNAMENT_STATE" && ev.data.tournament) {
+        window.__updateStudyRushTournamentState(ev.data.tournament);
       }
     } catch (e) {}
   });
@@ -1140,8 +1273,11 @@
   function getRegisteredPlayers() {
     return state.players.filter(function (p) { return p.registered; });
   }
-  function getTournamentRanked() {
-    const active = state.players.filter(function (p) { return p.registered; });
+  function getTournamentRanked(realOnly) {
+    const active = state.players.filter(function (p) {
+      if (realOnly) return (p.isUser || p.isRealUser) && (p.registered || p.tournamentScore > 0);
+      return p.registered;
+    });
     return active.slice().sort(function (a, b) {
       if (a.eliminated !== b.eliminated) return a.eliminated ? 1 : -1;
       if (b.tournamentScore !== a.tournamentScore) return b.tournamentScore - a.tournamentScore;
@@ -1182,13 +1318,15 @@
       p.tournamentScore = 0;
       p.eliminated = false;
       if (p.isUser) p.registered = false;
-      else p.registered = true;
+      else if (!p.isRealUser) p.registered = true;
     });
     state.announcement = "📣 Official Study Rush Tournament Registration is NOW OPEN! Tap Tournament to register before Admin starts Round 1.";
     notifyHostAnnouncement("Study Rush Tournament Registration Open!", state.announcement);
     saveState();
+    pushLiveTournamentState();
+    scheduleLiveScoreSync(true);
     renderAll();
-    showToast("📣 Registration opened & announced to all users!");
+    showToast("📣 Registration opened & synced live to all students!");
   }
 
   function getRandomFrenzyDelaySec() {
@@ -1209,6 +1347,7 @@
     state.phaseSecondsLeft = 5 * 86400; // Days 1–5
     state.frenzyMultiplier = 1;
     state.frenzySecondsLeft = 0;
+    state.tournamentDifficulty = Math.random() < 0.5 ? "hard" : "pro";
     scheduleNextAutoFrenzy();
     state.sessionPlaySecondsLeft = 30 * 60;
     state.cooldownSecondsLeft = 0;
@@ -1218,15 +1357,17 @@
       p.tournamentScore = 0;
       p.eliminated = false;
     });
-    state.announcement = "🚀 Round 1 (Days 1–5) LIVE! Scores reset to 0. Surprise 3-Min 2X/3X Frenzies will trigger automatically at random times!";
+    state.announcement = "🚀 Round 1 (Days 1–5) LIVE! Hard ⇄ Grandmaster Irregular Shifts active & surprise 2X/3X Frenzies armed!";
     notifyHostAnnouncement("Study Rush Tournament Round 1 Started!", state.announcement);
     saveState();
+    pushLiveTournamentState();
+    scheduleLiveScoreSync(true);
     renderAll();
-    showToast("🚀 Tournament started! Auto-Random Frenzies armed.");
+    showToast("🚀 Tournament Round 1 LIVE & synced to all students!");
   }
 
   function advanceToRound2() {
-    const ranked = getTournamentRanked();
+    const ranked = getTournamentRanked(false);
     ranked.forEach(function (p, idx) {
       p.eliminated = idx >= 100;
       p.tournamentScore = 0;
@@ -1240,12 +1381,14 @@
     state.cooldownSecondsLeft = 0;
     state.announcement = "🔥 Round 2 (Days 6–8) LIVE! Top 100 advanced & scores reset to 0. Beat Rank #10 Elimination Line!";
     saveState();
+    pushLiveTournamentState();
+    scheduleLiveScoreSync(true);
     renderAll();
     showToast("🔥 Advanced to Round 2! Top 100 reset to 0.");
   }
 
   function advanceToRound3() {
-    const ranked = getTournamentRanked();
+    const ranked = getTournamentRanked(false);
     ranked.forEach(function (p, idx) {
       p.eliminated = idx >= 10;
       p.tournamentScore = 0;
@@ -1259,6 +1402,8 @@
     state.cooldownSecondsLeft = 0;
     state.announcement = "👑 FINALS — Round 3 (Days 9–10) LIVE! Top 10 scores reset to 0. Top 5 win M-Pesa rewards + Hall of Fame!";
     saveState();
+    pushLiveTournamentState();
+    scheduleLiveScoreSync(true);
     renderAll();
     showToast("👑 Advanced to Round 3 Finals! Top 10 reset to 0.");
   }
@@ -1277,13 +1422,14 @@
         me.tournamentScore = 650;
       }
     }
-    const ranked = getTournamentRanked().filter(function (p) { return !p.eliminated; });
+    const ranked = getTournamentRanked(false).filter(function (p) { return !p.eliminated; });
     const top5 = ranked.slice(0, 5);
     state.winners = top5.map(function (p, idx) {
       p.hofCount = (p.hofCount || 0) + 1;
       return {
         rank: idx + 1,
         playerId: p.id,
+        uid: p.uid || "",
         name: p.name,
         score: p.tournamentScore,
         prize: PRIZE_TABLE[idx] || "KSh 500",
@@ -1291,7 +1437,7 @@
         hofCount: p.hofCount
       };
     });
-    // Add sample submitted M-Pesa claims for non-user winners so Admin sees realistic data immediately
+    // Add sample submitted M-Pesa claims for non-user winners so Admin sees realistic payout table
     const demoPhones = ["0712445566", "0724889901", "0110334455", "0798112233", "0701556677"];
     state.winners.forEach(function (w, idx) {
       if (!w.isUser && !state.mpesaClaims.some(function (c) { return c.playerId === w.playerId && c.season === state.seasonNumber; })) {
@@ -1316,8 +1462,10 @@
     state.announcement = "🏆 Tournament Complete! Gameplay locked & Top 5 Winners crowned with Hall of Fame badges & M-Pesa prizes!";
     sfxBonus();
     saveState();
+    pushLiveTournamentState();
+    scheduleLiveScoreSync(true);
     renderAll();
-    showToast("🏆 Tournament ended automatically! Top 5 crowned.");
+    showToast("🏆 Tournament ended! Top 5 crowned & synced live.");
   }
 
   function triggerFrenzy(mult, isAutoTriggered) {
@@ -1339,6 +1487,7 @@
       showToast("Frenzy triggered for registered tournament players.");
     }
     saveState();
+    pushLiveTournamentState();
     renderAll();
   }
 
@@ -1360,24 +1509,39 @@
   let chaseTracker = { mode: "", rivalId: "", startScore: 0 }; // Smooth real-time progress per chased rival
   let chaseFlashTimer = null;
   let speedWaveElapsed = 0;
-  let speedWaveDuration = 16 + Math.random() * 16; // Random 16–32s wave before returning to normal speed
+  let speedWaveDuration = 16 + Math.random() * 16; // Random 16–32s wave before returning to base speed
   let speedWaveMult = 1.0;
   let speedWaveFastAnnounced = false;
   let lastPaceLabel = "";
-  let goodTapsSinceSprint = 0;
+
+  // Tournament Irregular Difficulty Shift (strictly Hard ⇄ Grandmaster — NEVER Normal!)
+  function pickIrregularShiftSeconds() {
+    // Unpredictable mix: occasional rapid burst (4–7s) or sustained surge (8–18s)
+    return Math.random() < 0.35
+      ? (4.0 + Math.random() * 3.5)
+      : (8.0 + Math.random() * 10.5);
+  }
+  let tourneyShiftElapsed = 0;
+  let tourneyShiftDuration = pickIrregularShiftSeconds();
+
+  function getEffectiveDifficulty() {
+    if (getActivePlayMode() === "tournament") {
+      return state.tournamentDifficulty === "pro" ? "pro" : "hard";
+    }
+    return state.difficulty || "hard";
+  }
 
   function getDifficultyProfile() {
-    const d = state.difficulty || "hard";
+    const d = getEffectiveDifficulty();
     if (d === "pro") {
       return {
-        label: "⚡ Pro",
+        label: "⚡ Grandmaster",
         speedFactor: 1.48,
         maxRamp: 0.92,
         hazardChance: 0.42,
         decoyChance: 0.24,
         goldenChance: 0.16,
         swerveAmp: 78,
-        sprintEveryTaps: 10,
         hitboxPad: 10,
         missGoldenBreaksStreak: true
       };
@@ -1391,7 +1555,6 @@
         decoyChance: 0.08,
         goldenChance: 0.12,
         swerveAmp: 22,
-        sprintEveryTaps: 16,
         hitboxPad: 16,
         missGoldenBreaksStreak: false
       };
@@ -1404,10 +1567,24 @@
       decoyChance: 0.18,
       goldenChance: 0.15,
       swerveAmp: 54,
-      sprintEveryTaps: 12,
       hitboxPad: 13,
       missGoldenBreaksStreak: true
     };
+  }
+
+  function updateTournamentShiftUI() {
+    const isTourney = getActivePlayMode() === "tournament";
+    const diffBar = document.getElementById("diffBar");
+    const shiftBar = document.getElementById("tourneyShiftBar");
+    const chipHard = document.getElementById("shiftChipHard");
+    const chipPro = document.getElementById("shiftChipPro");
+    if (diffBar) diffBar.style.display = isTourney ? "none" : "flex";
+    if (shiftBar) shiftBar.classList.toggle("show", isTourney);
+    if (chipHard && chipPro) {
+      const td = state.tournamentDifficulty === "pro" ? "pro" : "hard";
+      chipHard.className = "shift-chip" + (td === "hard" ? " active-hard" : "");
+      chipPro.className = "shift-chip" + (td === "pro" ? " active-pro" : "");
+    }
   }
 
   function updateSpeedPaceBadge() {
@@ -1455,13 +1632,15 @@
     particles = [];
     popups = [];
     comboStreak = 0;
-    goodTapsSinceSprint = 0;
     spawnAccum = 0;
     hoverPos = null;
     speedWaveElapsed = 0;
     speedWaveDuration = 16 + Math.random() * 16;
     speedWaveMult = 1.0;
     speedWaveFastAnnounced = false;
+    tourneyShiftElapsed = 0;
+    tourneyShiftDuration = pickIrregularShiftSeconds();
+    updateTournamentShiftUI();
     updateSpeedPaceBadge();
     if (showOverlay) {
       document.getElementById("startOverlay").classList.add("show");
@@ -1485,6 +1664,7 @@
 
   function pauseGame() {
     running = false;
+    flushLiveScoreSync();
     const ovVisible = document.getElementById("startOverlay").classList.contains("show");
     document.getElementById("pauseResumeBtn").textContent = ovVisible ? "▶ Start" : "▶ Resume";
   }
@@ -1546,17 +1726,9 @@
     popups.push({ x: x, y: y, text: text, color: color, life: 0.9, vy: -58 });
   }
 
-  function notifyHostPracticeScore(score) {
-    try {
-      if (window.CirclePageGameBridge && typeof window.CirclePageGameBridge.onPracticeScoreChanged === "function") {
-        window.CirclePageGameBridge.onPracticeScoreChanged(score);
-      }
-    } catch (e) {}
-  }
-
   function handleArenaTap(clientX, clientY) {
     if (!running) return;
-    // Anti-Cheat: Strictly enforce max 12 taps/second
+    // Anti-Cheat: Strictly enforce max 12 taps/second (silent, no quiz popups)
     const now = performance.now();
     tapTimestamps = tapTimestamps.filter(function (t) { return now - t < 1000; });
     if (tapTimestamps.length >= 12) {
@@ -1569,6 +1741,7 @@
     const rect = canvas.getBoundingClientRect();
     const x = clientX - rect.left;
     const y = clientY - rect.top;
+    const effDiff = getEffectiveDifficulty();
     const prof = getDifficultyProfile();
 
     for (let i = items.length - 1; i >= 0; i--) {
@@ -1582,15 +1755,16 @@
         const mult = currentMultiplier();
         const isTourney = getActivePlayMode() === "tournament";
 
-        const beforeRanked = isTourney ? getTournamentRanked() : getPracticeRanked(false);
+        const beforeRanked = isTourney ? getTournamentRanked(false) : getPracticeRanked(false);
         const beforeIdx = beforeRanked.findIndex(function (p) { return p.isUser; });
         const beforeRival = beforeIdx > 0 ? beforeRanked[beforeIdx - 1] : null;
 
         if (it.isHazard) {
-          const penalty = (state.difficulty === "pro" ? 5 : 3) * mult;
+          const penalty = (effDiff === "pro" ? 5 : 3) * mult;
           comboStreak = 0;
           if (isTourney) me.tournamentScore = Math.max(0, me.tournamentScore - penalty);
           else me.practiceScore = Math.max(0, me.practiceScore - penalty);
+          scheduleLiveScoreSync(false);
 
           sfxHazard();
           triggerVibrate(140);
@@ -1604,10 +1778,9 @@
           const basePts = it.isGolden ? 15 : 5;
           const gain = basePts * mult;
           comboStreak++;
-          goodTapsSinceSprint++;
           let bonus = 0;
           if (comboStreak >= 10) {
-            bonus = state.difficulty === "pro" ? 25 : 15;
+            bonus = effDiff === "pro" ? 25 : 15;
             comboStreak = 0;
             sfxBonus();
             spawnPopup(it.x, it.y - 26, "+" + bonus + " STREAK BONUS!", "#FDE047");
@@ -1617,16 +1790,14 @@
           }
           const totalGain = gain + bonus;
           if (isTourney) me.tournamentScore += totalGain;
-          else {
-            me.practiceScore += totalGain;
-            notifyHostPracticeScore(me.practiceScore);
-          }
+          else me.practiceScore += totalGain;
+          scheduleLiveScoreSync(bonus > 0);
 
           spawnParticles(it.x, it.y, it.isGolden ? "#FACC15" : "#38BDF8", 10);
           spawnParticles(it.x, it.y, "#22C55E", 8);
           spawnPopup(it.x, it.y, "+" + gain + (it.isGolden ? " TURBO!" : (mult > 1 ? " (" + mult + "X)" : "")), it.isGolden ? "#FDE047" : "#86EFAC");
 
-          const afterRanked = isTourney ? getTournamentRanked() : getPracticeRanked(false);
+          const afterRanked = isTourney ? getTournamentRanked(false) : getPracticeRanked(false);
           const afterIdx = afterRanked.findIndex(function (p) { return p.isUser; });
           if (beforeIdx > 0 && afterIdx >= 0 && afterIdx < beforeIdx) {
             const newRank = afterIdx + 1;
@@ -1644,12 +1815,6 @@
               chaseFlashTimer = setTimeout(function () { rivalBarEl.classList.remove("overtake-flash"); }, 650);
             }
             chaseTracker = { mode: "", rivalId: "", startScore: 0 };
-          }
-
-          // Periodically launch an active Brain Sprint Challenge (not just easy clicking!)
-          if (goodTapsSinceSprint >= prof.sprintEveryTaps) {
-            goodTapsSinceSprint = 0;
-            setTimeout(openBrainSprintChallenge, 260);
           }
         }
         saveState();
@@ -1679,9 +1844,6 @@
   window.addEventListener("keydown", function (e) {
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-    if (document.getElementById("antiCheatModal").classList.contains("show") ||
-        document.getElementById("revisionModal").classList.contains("show") ||
-        document.getElementById("brainSprintModal").classList.contains("show")) return;
     if (e.code === "Space" || e.key === "p" || e.key === "P") {
       if (state.activeTab === "practice" || state.activeTab === "tournament") {
         e.preventDefault();
@@ -1719,6 +1881,26 @@
     }
 
     if (running) {
+      // In Official Tournament mode, irregularly shift between Hard & Grandmaster (never Normal!)
+      if (getActivePlayMode() === "tournament") {
+        tourneyShiftElapsed += dt;
+        if (tourneyShiftElapsed >= tourneyShiftDuration) {
+          tourneyShiftElapsed = 0;
+          tourneyShiftDuration = pickIrregularShiftSeconds();
+          state.tournamentDifficulty = (state.tournamentDifficulty === "pro") ? "hard" : "pro";
+          updateTournamentShiftUI();
+          const shiftedToPro = state.tournamentDifficulty === "pro";
+          spawnPopup(
+            w * 0.5,
+            56,
+            shiftedToPro ? "⚡ SHIFT → GRANDMASTER!" : "🔥 SHIFT → HARD SURGE!",
+            shiftedToPro ? "#FCA5A5" : "#FCD34D"
+          );
+          playTone(shiftedToPro ? 780 : 540, "triangle", 0.14, 0.1, 0);
+          triggerVibrate(35);
+        }
+      }
+
       const prof = getDifficultyProfile();
       speedWaveElapsed += dt;
       if (speedWaveElapsed >= speedWaveDuration) {
@@ -1726,7 +1908,7 @@
         speedWaveDuration = 14 + Math.random() * 14;
         speedWaveMult = 1.0;
         speedWaveFastAnnounced = false;
-        spawnPopup(w * 0.5, 42, "🍃 Normal Speed! Catch Your Breath", "#7DD3FC");
+        spawnPopup(w * 0.5, 42, "⚡ Pace Reset — Stay Sharp!", "#7DD3FC");
       } else if (speedWaveElapsed > 3) {
         const rampProgress = Math.min(1, (speedWaveElapsed - 3) / Math.max(7, speedWaveDuration - 4));
         speedWaveMult = 1.0 + rampProgress * prof.maxRamp;
@@ -1862,9 +2044,9 @@
         state.phaseSecondsLeft--;
         changed = true;
       }
-      // Subtle live bot score movement so Tournament leaderboard feels alive
+      // Subtle live rival bot movement ONLY for community bots (never touch real students' live Firestore scores!)
       if (Math.random() < 0.45) {
-        const candidates = state.players.filter(function (p) { return !p.isUser && p.registered && !p.eliminated; });
+        const candidates = state.players.filter(function (p) { return !p.isUser && !p.isRealUser && p.registered && !p.eliminated; });
         if (candidates.length > 0) {
           const bot = candidates[Math.floor(Math.random() * candidates.length)];
           bot.tournamentScore += (state.frenzySecondsLeft > 0 ? 10 : 5);
@@ -1887,7 +2069,7 @@
           showToast("⏱️ 3-Minute Multiplier Frenzy ended — next surprise frenzy scheduled automatically!");
           renderAll();
         }
-      } else if (state.autoFrenzyEnabled) {
+      } else if (state.autoFrenzyEnabled && HOST.isAdmin) {
         if (!state.nextAutoFrenzyAtMs || state.nextAutoFrenzyAtMs <= 0) {
           scheduleNextAutoFrenzy();
         }
@@ -1922,288 +2104,12 @@
       }
     }
 
-    // Every 5 minutes (300s) of active tapping -> 5-second Anti-Cheat check
-    if (running) {
-      state.activePlayForCheckSec = (state.activePlayForCheckSec || 0) + 1;
-      if (state.activePlayForCheckSec >= 300) {
-        state.activePlayForCheckSec = 0;
-        openAntiCheatCheck();
-      }
-    }
-
     if (changed) {
       updateHud();
       updateAdminCounters();
       if (state.phaseSecondsLeft % 5 === 0) saveState();
     }
   }, 1000);
-
-  // ==================== REVISION QUIZ (SHAVES 2 MIN OFF COOLDOWN) ====================
-  let revCorrectCount = 0;
-  let revCurrentQ = null;
-
-  function openRevisionModal() {
-    revCorrectCount = 0;
-    document.getElementById("revisionModal").classList.add("show");
-    nextRevisionQuestion();
-  }
-  function nextRevisionQuestion() {
-    document.getElementById("revProgressPill").textContent = revCorrectCount + " / 5 Correct";
-    document.getElementById("revFeedback").textContent = "";
-    revCurrentQ = REVISION_BANK[Math.floor(Math.random() * REVISION_BANK.length)];
-    document.getElementById("revQuestionText").textContent = revCurrentQ.q;
-    const box = document.getElementById("revOptions");
-    box.textContent = "";
-    revCurrentQ.opts.forEach(function (opt, idx) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn quiz-opt";
-      btn.textContent = String.fromCharCode(65 + idx) + ". " + opt;
-      btn.addEventListener("click", function () {
-        if (idx === revCurrentQ.ans) {
-          revCorrectCount++;
-          sfxGood(revCorrectCount + 2);
-          document.getElementById("revFeedback").textContent = "✅ Correct! (" + revCorrectCount + "/5)";
-          if (revCorrectCount >= 5) {
-            state.cooldownSecondsLeft = Math.max(0, state.cooldownSecondsLeft - 120);
-            sfxBonus();
-            document.getElementById("revisionModal").classList.remove("show");
-            showToast("🎉 5/5 Correct! Shaved 2:00 off your cooldown!");
-            if (state.cooldownSecondsLeft === 0) state.sessionPlaySecondsLeft = 30 * 60;
-            saveState();
-            renderAll();
-          } else {
-            setTimeout(nextRevisionQuestion, 450);
-          }
-        } else {
-          sfxHazard();
-          document.getElementById("revFeedback").textContent = "❌ Try another revision question!";
-          setTimeout(nextRevisionQuestion, 550);
-        }
-      });
-      box.appendChild(btn);
-    });
-  }
-
-  // ==================== ANTI-CHEAT 5-SECOND POP-UP (MATH & REVISION) ====================
-  const QUICK_CHECK_BANK = [
-    { q: "Chemical symbol for Water?", opts: ["H₂O", "CO₂", "NaCl", "O₂"], ans: 0 },
-    { q: "SI unit of Force?", opts: ["Joule", "Newton", "Watt", "Volt"], ans: 1 },
-    { q: "Capital city of Kenya?", opts: ["Mombasa", "Kisumu", "Nairobi", "Nakuru"], ans: 2 },
-    { q: "Gas absorbed in photosynthesis?", opts: ["Oxygen", "CO₂", "Nitrogen", "Helium"], ans: 1 },
-    { q: "Square root of 81?", opts: ["7", "8", "9", "10"], ans: 2 }
-  ];
-
-  let acInterval = null;
-  function openAntiCheatCheck() {
-    if (document.getElementById("antiCheatModal").classList.contains("show")) return;
-    const wasRunning = running;
-    pauseGame();
-
-    let promptText = "";
-    let choices = [];
-    let correctLabel = "";
-
-    if (Math.random() < 0.6) {
-      // Quick mental math check (+, -, or ×)
-      const opPick = Math.floor(Math.random() * 3);
-      let ans = 0;
-      if (opPick === 0) {
-        const a = 4 + Math.floor(Math.random() * 11);
-        const b = 3 + Math.floor(Math.random() * 9);
-        ans = a + b;
-        promptText = "Quick Check: " + a + " + " + b + " = ?";
-      } else if (opPick === 1) {
-        const a = 12 + Math.floor(Math.random() * 12);
-        const b = 3 + Math.floor(Math.random() * 8);
-        ans = a - b;
-        promptText = "Quick Check: " + a + " − " + b + " = ?";
-      } else {
-        const a = 2 + Math.floor(Math.random() * 6);
-        const b = 3 + Math.floor(Math.random() * 7);
-        ans = a * b;
-        promptText = "Quick Check: " + a + " × " + b + " = ?";
-      }
-      correctLabel = String(ans);
-      choices = [String(ans), String(ans + 2), String(Math.max(1, ans - 1)), String(ans + 4)].sort(function () { return Math.random() - 0.5; });
-    } else {
-      // Quick 1-line Kenyan revision verification
-      const pick = QUICK_CHECK_BANK[Math.floor(Math.random() * QUICK_CHECK_BANK.length)];
-      promptText = "Quick Revision: " + pick.q;
-      correctLabel = pick.opts[pick.ans];
-      choices = pick.opts.slice().sort(function () { return Math.random() - 0.5; });
-    }
-
-    document.getElementById("acQuestionText").textContent = promptText;
-    const optBox = document.getElementById("acOptions");
-    optBox.textContent = "";
-    let left = 5;
-    document.getElementById("acTimerPill").textContent = left + "s";
-    document.getElementById("antiCheatModal").classList.add("show");
-
-    function closeAc(passed) {
-      clearInterval(acInterval);
-      acInterval = null;
-      document.getElementById("antiCheatModal").classList.remove("show");
-      if (passed) {
-        sfxBonus();
-        showToast("✅ Verified human player! Session resumed.");
-        if (wasRunning) startGame();
-      } else {
-        comboStreak = 0;
-        sfxHazard();
-        showToast("⚠️ Verification timed out — streak reset. Tap Resume to continue.");
-        updateHud();
-      }
-    }
-
-    choices.forEach(function (val) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn btn-primary";
-      btn.textContent = val;
-      btn.addEventListener("click", function () { closeAc(val === correctLabel); });
-      optBox.appendChild(btn);
-    });
-
-    clearInterval(acInterval);
-    acInterval = setInterval(function () {
-      left--;
-      document.getElementById("acTimerPill").textContent = left + "s";
-      if (left <= 0) closeAc(false);
-    }, 1000);
-  }
-
-  // ==================== MID-GAME BRAIN SPRINT CHALLENGE (TYPING + HARD KCSE EXAM) ====================
-  const BRAIN_SPRINT_TYPE_BANK = [
-    { q: "Solve for x: 4x − 7 = 21  (type the number)", ans: ["7"] },
-    { q: "Physics: v = u + at. If u = 6, a = 4, t = 5, find v:", ans: ["26"] },
-    { q: "What is 25% of 240?", ans: ["60"] },
-    { q: "Find √196 (square root of 196):", ans: ["14"] },
-    { q: "Biology: How many chromosomes are in a normal human body cell?", ans: ["46"] },
-    { q: "Chemistry: What is the pH of pure neutral water?", ans: ["7"] },
-    { q: "Solve for x: 3x + 8 = 35", ans: ["9"] },
-    { q: "Calculate: 14 × 7 =", ans: ["98"] },
-    { q: "A triangle has angles 55° and 65°. Find the third angle (degrees):", ans: ["60", "60°"] },
-    { q: "Ohm's Law: V = IR. If I = 3 A and R = 12 Ω, find V (volts):", ans: ["36", "36v"] },
-    { q: "Simplify: 2⁴ + 3² =", ans: ["25"] },
-    { q: "Chemistry: Atomic number of Carbon (C) is:", ans: ["6"] }
-  ];
-  const BRAIN_SPRINT_MCQ_BANK = [
-    { q: "Biology: Which blood vessel carries oxygenated blood from the lungs to the heart?", opts: ["Pulmonary artery", "Pulmonary vein", "Vena cava", "Aorta"], ans: 1 },
-    { q: "Chemistry: Which gas turns limewater (Ca(OH)₂) milky?", opts: ["Oxygen", "Hydrogen", "Carbon dioxide (CO₂)", "Chlorine"], ans: 2 },
-    { q: "Physics: What is the SI unit of electrical power?", opts: ["Joule", "Watt (W)", "Ohm", "Coulomb"], ans: 1 },
-    { q: "Biology: Where does the light-dependent stage of photosynthesis take place?", opts: ["Stroma", "Thylakoid / Grana", "Mitochondria", "Ribosome"], ans: 1 },
-    { q: "Math: Differentiate y = 4x³ with respect to x:", opts: ["12x²", "4x²", "12x³", "3x²"], ans: 0 },
-    { q: "Physics: When light moves from air into glass, it bends:", opts: ["Away from normal", "Towards the normal", "In a circle", "Does not bend"], ans: 1 },
-    { q: "Chemistry: What type of bond is formed by sharing electrons?", opts: ["Ionic bond", "Covalent bond", "Metallic bond", "Hydrogen only"], ans: 1 },
-    { q: "Biology: Which hormone lowers high blood glucose levels?", opts: ["Adrenaline", "Glucagon", "Insulin", "Thyroxine"], ans: 2 },
-    { q: "Computing: What is binary 1011 in decimal?", opts: ["9", "10", "11", "13"], ans: 2 },
-    { q: "Math: If sin(θ) = 3/5 in a right triangle, what is cos(θ)?", opts: ["4/5", "3/4", "5/4", "2/5"], ans: 0 }
-  ];
-
-  let bsInterval = null;
-  function openBrainSprintChallenge() {
-    const modal = document.getElementById("brainSprintModal");
-    if (!modal || modal.classList.contains("show")) return;
-    if (document.getElementById("antiCheatModal").classList.contains("show")) return;
-    const wasRunning = running;
-    pauseGame();
-
-    const useTyping = Math.random() < 0.55;
-    const typeWrap = document.getElementById("bsTypeWrap");
-    const typeInput = document.getElementById("bsTypeInput");
-    const typeSubmit = document.getElementById("bsTypeSubmitBtn");
-    const optBox = document.getElementById("bsOptions");
-    const fb = document.getElementById("bsFeedback");
-    fb.textContent = "";
-    optBox.textContent = "";
-
-    let left = state.difficulty === "pro" ? 9 : 12;
-    document.getElementById("bsTimerPill").textContent = left + "s";
-
-    function finishSprint(isCorrect, correctAnswerText) {
-      clearInterval(bsInterval);
-      bsInterval = null;
-      const me = getMe();
-      const isTourney = getActivePlayMode() === "tournament";
-      if (isCorrect) {
-        const reward = state.difficulty === "pro" ? 45 : 35;
-        comboStreak = Math.min(9, comboStreak + 3);
-        if (isTourney) me.tournamentScore += reward;
-        else {
-          me.practiceScore += reward;
-          notifyHostPracticeScore(me.practiceScore);
-        }
-        sfxBonus();
-        fb.style.color = "#86EFAC";
-        fb.textContent = "✅ BRILLIANT! +" + reward + " Bonus Pts & +3 Streak!";
-        showToast("🧠 Brain Sprint Cleared! +" + reward + " pts!");
-      } else {
-        const penalty = state.difficulty === "pro" ? 15 : 12;
-        comboStreak = 0;
-        if (isTourney) me.tournamentScore = Math.max(0, me.tournamentScore - penalty);
-        else me.practiceScore = Math.max(0, me.practiceScore - penalty);
-        sfxHazard();
-        fb.style.color = "#FCA5A5";
-        fb.textContent = "❌ Missed! Correct answer: " + correctAnswerText + " (−" + penalty + " pts)";
-      }
-      saveState();
-      updateHud();
-      setTimeout(function () {
-        modal.classList.remove("show");
-        if (wasRunning) startGame();
-      }, 950);
-    }
-
-    if (useTyping) {
-      typeWrap.style.display = "flex";
-      optBox.style.display = "none";
-      const pick = BRAIN_SPRINT_TYPE_BANK[Math.floor(Math.random() * BRAIN_SPRINT_TYPE_BANK.length)];
-      document.getElementById("bsTitle").textContent = "⌨️ Quick-Type Brain Sprint!";
-      document.getElementById("bsQuestionText").textContent = pick.q;
-      typeInput.value = "";
-      setTimeout(function () { typeInput.focus(); }, 60);
-      function submitTyped() {
-        const val = typeInput.value.trim().toLowerCase().replace(/\s+/g, "");
-        if (!val) return;
-        const ok = pick.ans.some(function (a) { return a.toLowerCase() === val; });
-        finishSprint(ok, pick.ans[0]);
-      }
-      typeSubmit.onclick = submitTyped;
-      typeInput.onkeydown = function (e) {
-        if (e.key === "Enter") { e.preventDefault(); submitTyped(); }
-      };
-      clearInterval(bsInterval);
-      bsInterval = setInterval(function () {
-        left--;
-        document.getElementById("bsTimerPill").textContent = left + "s";
-        if (left <= 0) finishSprint(false, pick.ans[0]);
-      }, 1000);
-    } else {
-      typeWrap.style.display = "none";
-      optBox.style.display = "flex";
-      const pick = BRAIN_SPRINT_MCQ_BANK[Math.floor(Math.random() * BRAIN_SPRINT_MCQ_BANK.length)];
-      document.getElementById("bsTitle").textContent = "⚡ Exam Brain Sprint!";
-      document.getElementById("bsQuestionText").textContent = pick.q;
-      pick.opts.forEach(function (opt, idx) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "btn quiz-opt";
-        btn.textContent = String.fromCharCode(65 + idx) + ". " + opt;
-        btn.onclick = function () { finishSprint(idx === pick.ans, pick.opts[pick.ans]); };
-        optBox.appendChild(btn);
-      });
-      clearInterval(bsInterval);
-      bsInterval = setInterval(function () {
-        left--;
-        document.getElementById("bsTimerPill").textContent = left + "s";
-        if (left <= 0) finishSprint(false, pick.opts[pick.ans]);
-      }, 1000);
-    }
-
-    modal.classList.add("show");
-  }
 
   // ==================== WHATSAPP SHARE RANK CARD ====================
   function shareRankCard(mode) {
@@ -2460,8 +2366,9 @@
           me.registered = true;
           sfxBonus();
           saveState();
+          scheduleLiveScoreSync(true);
           renderAll();
-          showToast("🎉 Registered! You'll get 2X/3X Frenzy alerts once Admin starts Round 1.");
+          showToast("🎉 Registered live! You'll get 2X/3X Frenzy alerts once Admin starts Round 1.");
         };
         gate.appendChild(regBtn);
       }
@@ -2499,7 +2406,12 @@
         gate.appendChild(row);
       });
 
-      const myWin = state.winners.find(function (w) { return w.isUser; });
+      const myWin = state.winners.find(function (w) {
+        return w.isUser ||
+          (HOST.playerUid && w.uid && w.uid === HOST.playerUid) ||
+          (w.playerId && w.playerId === me.id) ||
+          (w.name && me.name && w.name.toLowerCase() === me.name.toLowerCase());
+      });
       if (myWin) {
         const claimCard = document.createElement("div"); claimCard.className = "card highlight";
         const ct = document.createElement("div"); ct.className = "card-title";
@@ -2623,11 +2535,11 @@
 
   function renderLeaderboards() {
     const isTourney = state.lbView === "tournament";
-    const realOnly = !isTourney && state.lbFilter === "real";
+    const realOnly = state.lbFilter === "real";
     document.getElementById("lbBtnPractice").className = "btn btn-sm " + (!isTourney ? "btn-primary" : "btn-outline");
     document.getElementById("lbBtnTournament").className = "btn btn-sm " + (isTourney ? "btn-gold" : "btn-outline");
     const filterRow = document.getElementById("lbRealFilterRow");
-    if (filterRow) filterRow.style.display = isTourney ? "none" : "flex";
+    if (filterRow) filterRow.style.display = "flex";
     const fAll = document.getElementById("lbFilterAllBtn");
     const fReal = document.getElementById("lbFilterRealBtn");
     if (fAll && fReal) {
@@ -2635,19 +2547,23 @@
       fReal.className = "btn btn-sm " + (realOnly ? "btn-green" : "btn-outline");
     }
 
-    const list = isTourney ? getTournamentRanked() : getPracticeRanked(realOnly);
-    const realCount = state.players.filter(function (p) { return p.isUser || p.isRealUser; }).length;
+    const list = isTourney ? getTournamentRanked(realOnly) : getPracticeRanked(realOnly);
+    const realCount = isTourney
+      ? state.players.filter(function (p) { return (p.isUser || p.isRealUser) && (p.registered || p.tournamentScore > 0); }).length
+      : state.players.filter(function (p) { return p.isUser || p.isRealUser; }).length;
     const meIdx = list.findIndex(function (p) { return p.isUser; });
     const me = getMe();
 
-    document.getElementById("lbRoundChip").textContent = isTourney ? state.phase.replace("_", " ") : ("🟢 " + realCount + " Real Users");
+    document.getElementById("lbRoundChip").textContent = isTourney
+      ? (state.phase.replace("_", " ") + " • 🟢 " + realCount + " Real")
+      : ("🟢 " + realCount + " Real Users");
     document.getElementById("lbSubtitle").textContent = isTourney
-      ? (state.phase === "ROUND_1" ? "Round 1 (Days 1–5): Glowing red ELIMINATION LINE sits below Rank #100."
-        : state.phase === "ROUND_2" ? "Round 2 (Days 6–8): Scores reset to 0. Glowing red ELIMINATION LINE sits below Rank #10."
-        : state.phase === "ROUND_3" ? "Round 3 Finals (Days 9–10): Top 10 compete for Top 5 M-Pesa Rewards + Hall of Fame!"
+      ? (state.phase === "ROUND_1" ? "Round 1 (Days 1–5): Hard ⇄ Grandmaster Irregular Shift • Real users' points update live! Elimination Line below #100."
+        : state.phase === "ROUND_2" ? "Round 2 (Days 6–8): Scores reset to 0. Real users' points update live! Elimination Line below #10."
+        : state.phase === "ROUND_3" ? "Round 3 Finals (Days 9–10): Top 10 compete live for Top 5 M-Pesa Rewards + Hall of Fame!"
         : state.phase === "ENDED" ? "Final Tournament Standings — Top 5 Crowned!"
-        : "Strictly separate Tournament Leaderboard — resets to 0 when Admin starts the tournament.")
-      : ("Live Practice Leaderboard connects " + realCount + " real Circle Page student accounts alongside community rivals. Never resets!");
+        : "Live Tournament Leaderboard — real registered Circle Page users' points reflect in real time!")
+      : ("Real-Time Practice Leaderboard — " + realCount + " real Circle Page users' points update live as they play!");
 
     const summary = document.getElementById("lbMySummary");
     summary.textContent = "";
@@ -2663,9 +2579,21 @@
     const container = document.getElementById("lbList");
     container.textContent = "";
 
-    const elimAfterRank = isTourney
+    const elimAfterRank = isTourney && !realOnly
       ? (state.phase === "ROUND_1" ? 100 : (state.phase === "ROUND_2" ? 10 : (state.phase === "ROUND_3" || state.phase === "ENDED" ? 5 : 0)))
       : 0;
+
+    if (list.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "card-sub";
+      empty.style.textAlign = "center";
+      empty.style.padding = "16px 8px";
+      empty.textContent = isTourney
+        ? "No real Circle Page users have registered or scored in this Tournament season yet."
+        : "Play a round to post your first live score on the board!";
+      container.appendChild(empty);
+      return;
+    }
 
     list.forEach(function (p, idx) {
       const rank = idx + 1;
@@ -2685,7 +2613,7 @@
       if (p.isUser || p.isRealUser) {
         const rb = document.createElement("span");
         rb.className = "real-badge";
-        rb.textContent = p.isUser ? "🟢 You (Real)" : "🟢 Real Student";
+        rb.textContent = p.isUser ? "🟢 You • LIVE" : (p.hasLiveScore ? "🟢 Real • LIVE" : "🟢 Real User");
         uEl.appendChild(rb);
       } else {
         const db = document.createElement("span");
@@ -2751,17 +2679,23 @@
 
     updateAdminCounters();
 
-    // Searchable registrants list
+    // Searchable registrants list (real registered students shown first!)
     const query = (document.getElementById("admRegSearch").value || "").trim().toLowerCase();
     const regBox = document.getElementById("admRegList");
     regBox.textContent = "";
     const regs = getRegisteredPlayers().filter(function (p) {
       return !query || p.name.toLowerCase().indexOf(query) >= 0;
+    }).sort(function (a, b) {
+      const aReal = (a.isUser || a.isRealUser) ? 1 : 0;
+      const bReal = (b.isUser || b.isRealUser) ? 1 : 0;
+      if (aReal !== bReal) return bReal - aReal;
+      return b.tournamentScore - a.tournamentScore;
     });
     regs.slice(0, 35).forEach(function (p, i) {
       const item = document.createElement("div"); item.className = "reg-item";
       const left = document.createElement("span");
-      left.textContent = (i + 1) + ". " + p.name + (p.isUser ? " (You)" : "") + (p.hofCount > 0 ? " • 🏆 " + p.hofCount + "x" : "");
+      const realTag = (p.isUser || p.isRealUser) ? " 🟢 Real" : "";
+      left.textContent = (i + 1) + ". " + p.name + (p.isUser ? " (You)" : "") + realTag + (p.hofCount > 0 ? " • 🏆 " + p.hofCount + "x" : "");
       const right = document.createElement("span");
       right.style.color = p.eliminated ? "#FCA5A5" : "#86EFAC";
       right.style.fontWeight = "800";
@@ -2889,6 +2823,7 @@
       dh.className = "diff-btn" + (state.difficulty === "hard" ? " active-hard" : "");
       dp.className = "diff-btn" + (state.difficulty === "pro" ? " active-pro" : "");
     }
+    updateTournamentShiftUI();
     updateSpeedPaceBadge();
 
     renderGlobalBanner();
@@ -2905,17 +2840,20 @@
   document.getElementById("tabAdmin").onclick = function () { if (HOST.isAdmin) switchTab("admin"); };
 
   function setDifficulty(level) {
+    if (getActivePlayMode() === "tournament") {
+      showToast("⚡ Tournament uses Hard & Grandmaster only (irregular live shifts)!");
+      return;
+    }
     state.difficulty = level;
     saveState();
     renderAll();
-    showToast(level === "pro" ? "⚡ PRO KCSE Mode! Fast swerve, trap decoys & 9s Brain Sprints!"
-      : (level === "hard" ? "🔥 HARD Mode! Swerving items, traps & Brain Sprint quizzes!"
+    showToast(level === "pro" ? "⚡ GRANDMASTER Mode! Elite speed, razor swerves, traps & +25 streak bonus!"
+      : (level === "hard" ? "🔥 HARD Mode! Fast swerves, trap decoys & turbo stars!"
         : "🍃 Normal Mode active."));
   }
   document.getElementById("diffNormalBtn").onclick = function () { setDifficulty("normal"); };
   document.getElementById("diffHardBtn").onclick = function () { setDifficulty("hard"); };
   document.getElementById("diffProBtn").onclick = function () { setDifficulty("pro"); };
-  document.getElementById("triggerBrainSprintBtn").onclick = openBrainSprintChallenge;
 
   document.getElementById("soundToggleBtn").onclick = function () {
     state.soundOn = !state.soundOn;
@@ -2928,10 +2866,6 @@
   };
   document.getElementById("shareRankBtn").onclick = function () { shareRankCard(getActivePlayMode()); };
   document.getElementById("practiceShareBtn").onclick = function () { shareRankCard(getActivePlayMode()); };
-  document.getElementById("openRevisionQuizBtn").onclick = openRevisionModal;
-  document.getElementById("closeRevModalBtn").onclick = function () {
-    document.getElementById("revisionModal").classList.remove("show");
-  };
   document.getElementById("cooldownSwitchPracticeBtn").onclick = function () { switchTab("practice"); };
 
   document.getElementById("lbBtnPractice").onclick = function () { state.lbView = "practice"; renderLeaderboards(); };
@@ -2994,7 +2928,11 @@
     state.frenzySecondsLeft = 0;
     state.cooldownSecondsLeft = 0;
     state.sessionPlaySecondsLeft = 30 * 60;
-    saveState(); renderAll(); showToast("🔄 Ready for Season #" + state.seasonNumber + "!");
+    saveState();
+    pushLiveTournamentState();
+    scheduleLiveScoreSync(true);
+    renderAll();
+    showToast("🔄 Ready for Season #" + state.seasonNumber + "!");
   };
   document.getElementById("admNextRoundBtn").onclick = function () {
     if (state.phase === "IDLE") openRegistration();
@@ -3016,31 +2954,30 @@
   document.getElementById("demoFastDay").onclick = function () {
     if (!isTournamentLive()) { startTournament(); return; }
     state.phaseSecondsLeft = Math.max(5, state.phaseSecondsLeft - 86400);
-    saveState(); updateHud(); updateAdminCounters(); showToast("⏩ Fast-forwarded +1 Day!");
+    saveState(); pushLiveTournamentState(); updateHud(); updateAdminCounters(); showToast("⏩ Fast-forwarded +1 Day!");
   };
   document.getElementById("demoEndSoon").onclick = function () {
     if (!isTournamentLive()) startTournament();
     state.phaseSecondsLeft = 5;
-    saveState(); updateHud(); showToast("⏱️ Stage timer set to 00:00:05!");
+    saveState(); pushLiveTournamentState(); updateHud(); showToast("⏱️ Stage timer set to 00:00:05!");
   };
   document.getElementById("demoJumpR1").onclick = function () { getMe().registered = true; startTournament(); switchTab("tournament"); };
   document.getElementById("demoJumpR2").onclick = function () { getMe().registered = true; advanceToRound2(); switchTab("tournament"); };
   document.getElementById("demoJumpR3").onclick = function () { getMe().registered = true; advanceToRound3(); switchTab("tournament"); };
   document.getElementById("demoFrenzy2x").onclick = function () {
     if (!isTournamentLive()) { getMe().registered = true; startTournament(); }
-    triggerFrenzy(2); switchTab("tournament");
+    triggerFrenzy(2, false); switchTab("tournament");
   };
   document.getElementById("demoFrenzy3x").onclick = function () {
     if (!isTournamentLive()) { getMe().registered = true; startTournament(); }
-    triggerFrenzy(3); switchTab("tournament");
+    triggerFrenzy(3, false); switchTab("tournament");
   };
   document.getElementById("demoCooldown").onclick = function () {
     if (!isTournamentLive()) { getMe().registered = true; startTournament(); }
     state.cooldownSecondsLeft = 10 * 60;
     switchTab("tournament");
-    showToast("⏳ Cooldown triggered! Tap Practice Revision Questions to shave 2 minutes.");
+    showToast("⏳ 10-minute cooldown triggered!");
   };
-  document.getElementById("demoAntiCheat").onclick = openAntiCheatCheck;
   document.getElementById("demoClusterRivals").onclick = function () {
     const me = getMe();
     const isTourney = getActivePlayMode() === "tournament";
@@ -3048,15 +2985,14 @@
       if (!isTournamentLive()) { me.registered = true; startTournament(); }
       const base = Math.max(40, me.tournamentScore);
       me.tournamentScore = base;
-      const bots = state.players.filter(function (p) { return !p.isUser && p.registered && !p.eliminated; });
+      const bots = state.players.filter(function (p) { return !p.isUser && !p.isRealUser && p.registered && !p.eliminated; });
       bots.forEach(function (b, idx) {
-        // Stagger rivals tightly around the player so every 2–4 taps trigger live overtakes!
         b.tournamentScore = Math.max(0, (base - 180) + idx * 14);
       });
     } else {
       const base = Math.max(120, me.practiceScore);
       me.practiceScore = base;
-      const bots = state.players.filter(function (p) { return !p.isUser; });
+      const bots = state.players.filter(function (p) { return !p.isUser && !p.isRealUser; });
       bots.forEach(function (b, idx) {
         b.practiceScore = Math.max(10, (base - 260) + idx * 14);
       });
@@ -3076,8 +3012,8 @@
     if (!HOST.isAdmin || !HOST.pendingAction) return;
     if (HOST.pendingAction === "open_registration") openRegistration();
     else if (HOST.pendingAction === "start_tournament") startTournament();
-    else if (HOST.pendingAction === "frenzy_2x") { if (!isTournamentLive()) startTournament(); triggerFrenzy(2); }
-    else if (HOST.pendingAction === "frenzy_3x") { if (!isTournamentLive()) startTournament(); triggerFrenzy(3); }
+    else if (HOST.pendingAction === "frenzy_2x") { if (!isTournamentLive()) startTournament(); triggerFrenzy(2, false); }
+    else if (HOST.pendingAction === "frenzy_3x") { if (!isTournamentLive()) startTournament(); triggerFrenzy(3, false); }
     else if (HOST.pendingAction === "end_tournament") finalizeTournamentAutoEnd(false);
   }
 
@@ -3090,8 +3026,13 @@
     switchTab: switchTab
   };
 
+  // Apply live Firestore Tournament state on initial boot if present
+  if (window.__STUDY_RUSH_INITIAL_TOURNAMENT__) {
+    applyRemoteTournamentState(window.__STUDY_RUSH_INITIAL_TOURNAMENT__, true);
+  }
+
   resizeCanvas();
-  if (isTournamentLive() && state.autoFrenzyEnabled && state.frenzySecondsLeft <= 0 && state.nextAutoFrenzyAtMs > 0 && Date.now() >= state.nextAutoFrenzyAtMs) {
+  if (HOST.isAdmin && isTournamentLive() && state.autoFrenzyEnabled && state.frenzySecondsLeft <= 0 && state.nextAutoFrenzyAtMs > 0 && Date.now() >= state.nextAutoFrenzyAtMs) {
     triggerFrenzy(Math.random() < 0.7 ? 2 : 3, true);
   }
   renderAll();
