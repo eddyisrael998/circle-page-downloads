@@ -1317,18 +1317,29 @@
       return audioCtx;
     } catch (e) { return null; }
   }
+  let activeToneCount = 0;
   function playTone(freq, type, duration, gainVal, delay) {
+    if (activeToneCount >= 14) return;
     const ctx = ensureAudio();
     if (!ctx) return;
-    const t0 = ctx.currentTime + (delay || 0);
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = type || "sine";
-    osc.frequency.setValueAtTime(freq, t0);
-    g.gain.setValueAtTime(gainVal || 0.12, t0);
-    g.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(t0); osc.stop(t0 + duration + 0.02);
+    try {
+      const t0 = ctx.currentTime + (delay || 0);
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(Math.max(0.002, gainVal || 0.12), t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + Math.max(0.03, duration));
+      osc.connect(g);
+      g.connect(ctx.destination);
+      activeToneCount++;
+      osc.onended = function () {
+        activeToneCount = Math.max(0, activeToneCount - 1);
+        try { osc.disconnect(); g.disconnect(); } catch (e) {}
+      };
+      osc.start(t0);
+      osc.stop(t0 + Math.max(0.03, duration) + 0.02);
+    } catch (e) {}
   }
   function sfxGood(streak) {
     const base = 520 + Math.min(streak, 10) * 35;
@@ -1938,9 +1949,11 @@
 
     const speedBoost = specialKind === "gem" ? 1.18 : (specialKind === "turbo" ? 1.12 : (specialKind === "slowmo" ? 1.04 : 1.0));
     const speedBase = (mult > 1 ? 185 : 155) * heightScale * prof.speedFactor * speedBoost;
+    if (items.length >= 36) return;
+    const edgeMargin = Math.max(radius + 16, isArenaFullScreen ? 46 : 24);
     const spawnX = (typeof xHint === "number")
-      ? Math.max(radius + 14, Math.min(w - radius - 14, xHint))
-      : (radius + 14 + Math.random() * Math.max(40, w - (radius + 14) * 2));
+      ? Math.max(edgeMargin, Math.min(w - edgeMargin, xHint))
+      : (edgeMargin + Math.random() * Math.max(40, w - edgeMargin * 2));
 
     let icon = pick.icon;
     let color = isDecoy ? "#F59E0B" : pick.color;
@@ -1991,7 +2004,8 @@
   }
 
   function spawnParticles(x, y, color, count) {
-    for (let i = 0; i < count; i++) {
+    const allowed = Math.min(count, Math.max(0, 90 - particles.length));
+    for (let i = 0; i < allowed; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 75 + Math.random() * 190;
       particles.push({
@@ -2007,6 +2021,7 @@
   }
 
   function spawnPopup(x, y, text, color) {
+    if (popups.length >= 24) popups.shift();
     popups.push({ x: x, y: y, text: text, color: color, life: 0.9, vy: -64 });
   }
 
@@ -2334,13 +2349,14 @@
           spawnPopup(it.x, it.y - 16, "⚠️ TRAP!", "#FCA5A5");
         }
 
-        if (it.x < it.r + 6) { it.x = it.r + 6; it.vx = Math.abs(it.vx); }
-        if (it.x > w - it.r - 6) { it.x = w - it.r - 6; it.vx = -Math.abs(it.vx); }
+        const sidePad = isArenaFullScreen ? Math.max(it.r + 18, 42) : (it.r + 6);
+        if (it.x < sidePad) { it.x = sidePad; it.vx = Math.abs(it.vx); }
+        if (it.x > w - sidePad) { it.x = w - sidePad; it.vx = -Math.abs(it.vx); }
         if (it.y > h + it.r + 24) {
           if (it.isGolden && prof.missSpecialBreaksStreak && comboStreak > 0) {
             comboStreak = 0;
             spawnPopup(Math.min(w - 70, Math.max(70, it.x)), h - 38, "Missed " + it.icon + "! Streak 0", "#FCA5A5");
-            updateHud();
+            if (isArenaFullScreen) updateFullScreenPillFast(); else updateHud();
           }
           items.splice(i, 1);
         }
