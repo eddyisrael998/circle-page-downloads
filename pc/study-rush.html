@@ -187,35 +187,69 @@
   .frenzy-strip.show { display: flex; }
 
   .arena-wrap {
-    position: relative; width: 100%; height: clamp(420px, 68dvh, 760px);
+    position: relative; width: 100%; height: clamp(300px, 44dvh, 440px);
     border-radius: 18px; overflow: hidden;
     border: 2px solid rgba(56,189,248,0.38);
     background: linear-gradient(180deg, #0B1222 0%, #162238 100%);
     touch-action: none;
     transition: border-color 0.4s ease, box-shadow 0.4s ease;
   }
+  html.arena-fullscreen,
   body.arena-fullscreen {
-    overflow: hidden;
+    overflow: hidden !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #0B1222 !important;
   }
-  body.arena-fullscreen .arena-wrap {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-    max-height: none;
-    border-radius: 0;
-    border-width: 0;
-    z-index: 900;
+  body.arena-fullscreen .top-header,
+  body.arena-fullscreen .global-banner,
+  body.arena-fullscreen .mode-switcher,
+  body.arena-fullscreen #tournamentGateCard,
+  body.arena-fullscreen #panelLeaderboards,
+  body.arena-fullscreen #panelAdmin,
+  body.arena-fullscreen .demo-drawer,
+  body.arena-fullscreen #arenaCard > :not(#arenaWrap) {
+    display: none !important;
+  }
+  body.arena-fullscreen .app-shell,
+  body.arena-fullscreen #panelPlay,
+  body.arena-fullscreen #arenaCard {
+    max-width: none !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    gap: 0 !important;
+  }
+  body.arena-fullscreen #arenaWrap {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    z-index: 9999 !important;
   }
   .fs-float-hud {
     position: absolute;
-    top: max(8px, env(safe-area-inset-top));
-    left: 8px;
-    right: 8px;
+    top: max(12px, env(safe-area-inset-top));
+    left: 10px;
+    right: 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 8px;
     z-index: 8;
     pointer-events: none;
   }
@@ -223,19 +257,17 @@
     display: none;
     align-items: center;
     gap: 6px;
-    flex-wrap: wrap;
     pointer-events: none;
   }
   body.arena-fullscreen .fs-hud-pills { display: flex; }
   .fs-hud-chip {
-    padding: 5px 10px;
+    padding: 4px 10px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 800;
-    background: rgba(15, 23, 42, 0.78);
-    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(15, 23, 42, 0.56);
+    border: 1px solid rgba(148, 163, 184, 0.28);
     color: #F8FAFC;
-    backdrop-filter: blur(6px);
   }
   .fs-hud-actions {
     display: flex;
@@ -245,22 +277,22 @@
     pointer-events: auto;
   }
   .fs-mini-btn {
-    border: 1px solid rgba(148, 163, 184, 0.48);
-    background: rgba(15, 23, 42, 0.84);
+    border: 1px solid rgba(148, 163, 184, 0.36);
+    background: rgba(15, 23, 42, 0.62);
     color: #F8FAFC;
     border-radius: 999px;
-    padding: 6px 12px;
+    padding: 6px 11px;
     min-height: 36px;
+    min-width: 36px;
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
-    backdrop-filter: blur(6px);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 4px;
   }
-  .fs-mini-btn:active { transform: scale(0.96); }
+  .fs-mini-btn:active { transform: scale(0.95); }
   #fsPauseBtn { display: none; }
   body.arena-fullscreen #fsPauseBtn { display: inline-flex; }
   body.frenzy-2x .arena-wrap {
@@ -436,7 +468,7 @@
     position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
     background: #0F172A; color: #FFF; border: 1px solid #38BDF8;
     padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 800;
-    z-index: 60; display: none; box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+    z-index: 10050; display: none; box-shadow: 0 10px 28px rgba(0,0,0,0.5);
     max-width: 92vw; text-align: center;
   }
   .toast.show { display: block; animation: slideIn 0.2s ease; }
@@ -444,7 +476,7 @@
     position: fixed; top: calc(max(12px, env(safe-area-inset-top)) + 44px); left: 50%; transform: translateX(-50%);
     background: linear-gradient(135deg, #15803D, #0F766E); color: #FEF08A;
     border: 1.5px solid #FDE047; padding: 10px 18px; border-radius: 999px;
-    font-size: 12.5px; font-weight: 900; z-index: 62; display: none;
+    font-size: 12.5px; font-weight: 900; z-index: 10060; display: none;
     box-shadow: 0 12px 30px rgba(21,128,61,0.55); max-width: 94vw; text-align: center;
     pointer-events: none;
   }
@@ -484,12 +516,12 @@
     .brand-logo { width: 32px; height: 32px; font-size: 16px; }
   }
   @media (max-height: 700px) {
-    .arena-wrap { height: clamp(340px, 64dvh, 520px); }
+    .arena-wrap { height: clamp(270px, 42dvh, 380px); }
   }
   @media (min-width: 820px) {
-    .app-shell { max-width: 980px; padding-left: 16px; padding-right: 16px; }
-    .demo-inner { max-width: 980px; }
-    .arena-wrap { height: clamp(540px, 72dvh, 780px); }
+    .app-shell { max-width: 960px; padding-left: 16px; padding-right: 16px; }
+    .demo-inner { max-width: 960px; }
+    .arena-wrap { height: clamp(380px, 50dvh, 520px); }
     .tab-btn { font-size: 13px; padding: 11px 10px; }
   }
 </style>
@@ -619,16 +651,14 @@
         <canvas id="gameCanvas" aria-label="Study Rush falling objects game canvas"></canvas>
         <div id="redFlash" class="red-flash"></div>
 
-        <!-- Floating Full-Screen HUD & Expand/Exit Button -->
+        <!-- Minimal Full-Screen Board Overlay (Score on left, Pause & Exit on right) -->
         <div class="fs-float-hud" aria-live="polite">
           <div class="fs-hud-pills">
-            <span class="fs-hud-chip" id="fsScorePill">⭐ 0 pts</span>
-            <span class="fs-hud-chip" id="fsStreakPill">🔥 0/10</span>
-            <span class="fs-hud-chip" id="fsMetaPill">#1</span>
+            <span class="fs-hud-chip" id="fsScorePill">⭐ 0 • 🔥 0/10</span>
           </div>
           <div class="fs-hud-actions">
-            <button id="fsPauseBtn" class="fs-mini-btn" type="button" aria-label="Pause or resume game">⏸ Pause</button>
-            <button id="arenaFullscreenBtn" class="fs-mini-btn" type="button" aria-label="Toggle full screen">⛶ Full Screen</button>
+            <button id="fsPauseBtn" class="fs-mini-btn" type="button" aria-label="Pause or resume game">⏸</button>
+            <button id="arenaFullscreenBtn" class="fs-mini-btn" type="button" aria-label="Expand playing board to full screen">⛶</button>
           </div>
         </div>
 
@@ -641,8 +671,7 @@
             Hazards (-3): 💣 Bomb, 🎮 Gamepad, 🍷 Wine, 🚬 Cigarette.<br/>
             10 Good in a row = +15 Streak Bonus!
           </div>
-          <button id="startPlayBtn" class="btn btn-primary" type="button" style="min-width:210px;">▶ Start Tapping</button>
-          <button id="startFullScreenBtn" class="btn btn-gold" type="button" style="min-width:210px;">⛶ Play Full Screen</button>
+          <button id="startPlayBtn" class="btn btn-primary" type="button" style="min-width:210px;">▶ Start Playing (Full Screen)</button>
         </div>
 
         <!-- 10-Min Mandatory Cooldown Overlay -->
@@ -659,7 +688,6 @@
 
       <div class="btn-row">
         <button id="pauseResumeBtn" class="btn btn-outline" type="button">▶ Start</button>
-        <button id="fullScreenRowBtn" class="btn btn-primary" type="button">⛶ Full Screen</button>
         <button id="practiceShareBtn" class="btn btn-green" type="button">📲 Share Rank</button>
       </div>
 
@@ -1730,18 +1758,31 @@
       document.getElementById("startOverlay").classList.add("show");
       document.getElementById("pauseResumeBtn").textContent = "▶ Start";
       const fsPause = document.getElementById("fsPauseBtn");
-      if (fsPause) fsPause.textContent = "▶ Start";
+      if (fsPause) fsPause.textContent = "▶";
     }
   }
 
   let isArenaFullScreen = false;
+  let savedScrollY = 0;
   function setArenaFullScreen(enabled, notifyHost) {
-    isArenaFullScreen = Boolean(enabled);
+    const nextState = Boolean(enabled);
+    if (nextState && !isArenaFullScreen) {
+      savedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    }
+    isArenaFullScreen = nextState;
+    document.documentElement.classList.toggle("arena-fullscreen", isArenaFullScreen);
     document.body.classList.toggle("arena-fullscreen", isArenaFullScreen);
+    if (isArenaFullScreen) {
+      window.scrollTo(0, 0);
+    } else {
+      if (running) pauseGame();
+      setTimeout(function () { window.scrollTo(0, savedScrollY); }, 40);
+    }
     const cornerBtn = document.getElementById("arenaFullscreenBtn");
-    if (cornerBtn) cornerBtn.textContent = isArenaFullScreen ? "✕ Exit" : "⛶ Full Screen";
-    const rowBtn = document.getElementById("fullScreenRowBtn");
-    if (rowBtn) rowBtn.textContent = isArenaFullScreen ? "✕ Exit Full Screen" : "⛶ Full Screen";
+    if (cornerBtn) {
+      cornerBtn.textContent = isArenaFullScreen ? "✕" : "⛶";
+      cornerBtn.setAttribute("aria-label", isArenaFullScreen ? "Exit full screen board" : "Expand playing board to full screen");
+    }
     if (notifyHost !== false) {
       try {
         if (window.CirclePageGameBridge && typeof window.CirclePageGameBridge.setFullScreen === "function") {
@@ -1750,7 +1791,9 @@
       } catch (e) {}
     }
     resizeCanvas();
-    setTimeout(resizeCanvas, 90);
+    requestAnimationFrame(resizeCanvas);
+    setTimeout(resizeCanvas, 120);
+    setTimeout(resizeCanvas, 280);
   }
   window.__setStudyRushFullScreen = setArenaFullScreen;
 
@@ -1760,13 +1803,16 @@
       showToast("Tournament play is currently locked.");
       return;
     }
+    if (!isArenaFullScreen) {
+      setArenaFullScreen(true, true);
+    }
     resizeCanvas();
     document.getElementById("startOverlay").classList.remove("show");
     running = true;
     lastFrameTs = performance.now();
     document.getElementById("pauseResumeBtn").textContent = "⏸ Pause";
     const fsPause = document.getElementById("fsPauseBtn");
-    if (fsPause) fsPause.textContent = "⏸ Pause";
+    if (fsPause) fsPause.textContent = "⏸";
     if (!rafId) rafId = requestAnimationFrame(loop);
   }
 
@@ -1777,7 +1823,7 @@
     const nextLabel = ovVisible ? "▶ Start" : "▶ Resume";
     document.getElementById("pauseResumeBtn").textContent = nextLabel;
     const fsPause = document.getElementById("fsPauseBtn");
-    if (fsPause) fsPause.textContent = nextLabel;
+    if (fsPause) fsPause.textContent = "▶";
   }
 
   function spawnItem() {
@@ -2379,14 +2425,10 @@
     }
 
     const fsScore = document.getElementById("fsScorePill");
-    if (fsScore) fsScore.textContent = "⭐ " + (isTourney ? me.tournamentScore : me.practiceScore) + " pts";
-    const fsStreak = document.getElementById("fsStreakPill");
-    if (fsStreak) fsStreak.textContent = "🔥 " + comboStreak + "/10";
-    const fsMeta = document.getElementById("fsMetaPill");
-    if (fsMeta) {
-      fsMeta.textContent = isTourney
-        ? "⏱ " + document.getElementById("hudCycleTimer").textContent
-        : "🏆 " + document.getElementById("hudStageTimer").textContent;
+    if (fsScore) {
+      const mult = currentMultiplier();
+      const multTag = mult > 1 ? (" • ⚡" + mult + "X") : "";
+      fsScore.textContent = "⭐ " + (isTourney ? me.tournamentScore : me.practiceScore) + " • 🔥 " + comboStreak + "/10" + multTag;
     }
 
     updateRivalChaseBar(isTourney);
@@ -2895,6 +2937,9 @@
 
   function switchTab(tab) {
     if (tab === "admin" && !HOST.isAdmin) return;
+    if (isArenaFullScreen) {
+      setArenaFullScreen(false, true);
+    }
     const prevTab = state.activeTab;
     state.activeTab = tab;
     if (tab !== prevTab) {
@@ -2983,14 +3028,7 @@
     renderAll();
   };
   document.getElementById("startPlayBtn").onclick = startGame;
-  document.getElementById("startFullScreenBtn").onclick = function () {
-    setArenaFullScreen(true, true);
-    startGame();
-  };
   document.getElementById("arenaFullscreenBtn").onclick = function () {
-    setArenaFullScreen(!isArenaFullScreen, true);
-  };
-  document.getElementById("fullScreenRowBtn").onclick = function () {
     setArenaFullScreen(!isArenaFullScreen, true);
   };
   document.getElementById("fsPauseBtn").onclick = function () {
