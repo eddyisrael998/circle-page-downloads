@@ -1651,19 +1651,19 @@
       pillId: "lvlPill1",
       activeClass: "active-l1",
       color: "#7DD3FC",
-      speedFactor: 1.42,
-      gravity: 60,
-      maxRamp: 0.45,
-      spawnBaseSec: 0.44,
-      burstChance: 0.20,
-      hazardChance: 0.39,
-      decoyChance: 0.16,
+      speedFactor: 1.05,
+      gravity: 22,
+      maxRamp: 0.22,
+      spawnBaseSec: 0.56,
+      burstChance: 0.16,
+      hazardChance: 0.38,
+      decoyChance: 0.14,
       phantomChance: 0.0,
       goldenChance: 0.14,
       gemChance: 0.05,
-      slowMoChance: 0.04,
-      swerveAmp: 74,
-      hitboxPad: 10,
+      slowMoChance: 0.045,
+      swerveAmp: 56,
+      hitboxPad: 12,
       penalty: 4,
       streakBonus: 15,
       missSpecialBreaksStreak: false
@@ -1675,19 +1675,19 @@
       pillId: "lvlPill2",
       activeClass: "active-l2",
       color: "#FCD34D",
-      speedFactor: 1.72,
-      gravity: 105,
-      maxRamp: 0.55,
-      spawnBaseSec: 0.37,
-      burstChance: 0.34,
-      hazardChance: 0.44,
-      decoyChance: 0.24,
+      speedFactor: 1.24,
+      gravity: 38,
+      maxRamp: 0.26,
+      spawnBaseSec: 0.48,
+      burstChance: 0.26,
+      hazardChance: 0.42,
+      decoyChance: 0.22,
       phantomChance: 0.10,
       goldenChance: 0.16,
       gemChance: 0.08,
-      slowMoChance: 0.055,
-      swerveAmp: 112,
-      hitboxPad: 8,
+      slowMoChance: 0.06,
+      swerveAmp: 84,
+      hitboxPad: 10,
       penalty: 5,
       streakBonus: 20,
       missSpecialBreaksStreak: true
@@ -1699,19 +1699,19 @@
       pillId: "lvlPill3",
       activeClass: "active-l3",
       color: "#E9D5FF",
-      speedFactor: 2.02,
-      gravity: 145,
-      maxRamp: 0.62,
-      spawnBaseSec: 0.31,
-      burstChance: 0.46,
-      hazardChance: 0.48,
-      decoyChance: 0.29,
-      phantomChance: 0.22,
+      speedFactor: 1.44,
+      gravity: 54,
+      maxRamp: 0.30,
+      spawnBaseSec: 0.41,
+      burstChance: 0.36,
+      hazardChance: 0.46,
+      decoyChance: 0.26,
+      phantomChance: 0.20,
       goldenChance: 0.17,
       gemChance: 0.11,
-      slowMoChance: 0.065,
-      swerveAmp: 148,
-      hitboxPad: 6,
+      slowMoChance: 0.07,
+      swerveAmp: 112,
+      hitboxPad: 9,
       penalty: 6,
       streakBonus: 25,
       missSpecialBreaksStreak: true
@@ -1723,19 +1723,19 @@
       pillId: "lvlPill4",
       activeClass: "active-l4",
       color: "#FCA5A5",
-      speedFactor: 2.34,
-      gravity: 190,
-      maxRamp: 0.68,
-      spawnBaseSec: 0.26,
-      burstChance: 0.58,
-      hazardChance: 0.52,
-      decoyChance: 0.33,
-      phantomChance: 0.32,
+      speedFactor: 1.66,
+      gravity: 72,
+      maxRamp: 0.34,
+      spawnBaseSec: 0.35,
+      burstChance: 0.45,
+      hazardChance: 0.50,
+      decoyChance: 0.30,
+      phantomChance: 0.28,
       goldenChance: 0.18,
       gemChance: 0.14,
-      slowMoChance: 0.075,
-      swerveAmp: 185,
-      hitboxPad: 5,
+      slowMoChance: 0.08,
+      swerveAmp: 138,
+      hitboxPad: 8,
       penalty: 8,
       streakBonus: 35,
       missSpecialBreaksStreak: true
@@ -1744,10 +1744,10 @@
 
   let autoLevelIdx = 0; // 0..3 -> shifts automatically in BOTH Practice & Tournament!
   function pickAutoLevelShiftSeconds() {
-    // Frequent unpredictable shifts: 4.5s–11s so players must constantly adapt!
+    // Dynamic unpredictable shifts every 6s–13s so players adapt smoothly!
     return Math.random() < 0.42
-      ? (4.5 + Math.random() * 3.0)
-      : (7.5 + Math.random() * 4.5);
+      ? (6.0 + Math.random() * 3.0)
+      : (8.5 + Math.random() * 4.5);
   }
   function pickNextAutoLevelIndex(currentIdx) {
     // Weight higher intensity levels as run progresses, while always shifting to a DIFFERENT level
@@ -1846,7 +1846,7 @@
     speedWaveDuration = 10 + Math.random() * 9;
     speedWaveMult = 1.0;
     speedWaveFastAnnounced = false;
-    autoLevelIdx = Math.random() < 0.5 ? 0 : 1; // Starts briskly at Lv1 Fast or Lv2 Surge!
+    autoLevelIdx = 0; // Always starts cleanly at Lv1 Fast, then shifts automatically!
     levelShiftElapsed = 0;
     levelShiftDuration = pickAutoLevelShiftSeconds();
     updateAutoLevelUI();
@@ -1922,10 +1922,10 @@
     const wrap = document.getElementById("arenaWrap");
     const w = wrap.clientWidth || 340;
     const h = wrap.clientHeight || 420;
-    const heightScale = Math.max(1.0, h / 410);
+    const heightScale = Math.max(1.0, Math.min(1.65, h / 520));
     const mult = currentMultiplier();
     const prof = getDifficultyProfile();
-    const hazardChance = Math.min(0.58, prof.hazardChance + (mult > 1 ? 0.05 : 0));
+    const hazardChance = Math.min(0.56, prof.hazardChance + (mult > 1 ? 0.04 : 0));
 
     let isHazard = forceType === "hazard" ? true : (forceType === "good" ? false : (Math.random() < hazardChance));
     let isDecoy = !isHazard && forceType !== "good" && Math.random() < prof.decoyChance;
@@ -1944,13 +1944,13 @@
     const pool = isHazard ? HAZARD_ITEMS : GOOD_ITEMS;
     const pick = pool[Math.floor(Math.random() * pool.length)];
 
-    // Tighter, crisper targets at higher levels so full-screen tapping demands real precision!
-    const baseRadius = Math.max(20, Math.min(30, Math.floor(w * 0.072)));
-    const radius = specialKind === "gem" ? Math.max(17, baseRadius - 6)
-      : (specialKind === "turbo" ? Math.max(18, baseRadius - 4) : baseRadius);
+    // Crisp, readable targets calibrated for responsive full-screen tapping
+    const baseRadius = Math.max(22, Math.min(31, Math.floor(w * 0.075)));
+    const radius = specialKind === "gem" ? Math.max(19, baseRadius - 4)
+      : (specialKind === "turbo" ? Math.max(20, baseRadius - 3) : baseRadius);
 
-    const speedBoost = specialKind === "gem" ? 1.34 : (specialKind === "turbo" ? 1.22 : (specialKind === "slowmo" ? 1.08 : 1.0));
-    const speedBase = (mult > 1 ? 215 : 178) * heightScale * prof.speedFactor * speedBoost;
+    const speedBoost = specialKind === "gem" ? 1.18 : (specialKind === "turbo" ? 1.12 : (specialKind === "slowmo" ? 1.04 : 1.0));
+    const speedBase = (mult > 1 ? 185 : 155) * heightScale * prof.speedFactor * speedBoost;
     const spawnX = (typeof xHint === "number")
       ? Math.max(radius + 14, Math.min(w - radius - 14, xHint))
       : (radius + 14 + Math.random() * Math.max(40, w - (radius + 14) * 2));
@@ -1966,11 +1966,11 @@
       x: spawnX,
       y: -radius - 8 - Math.random() * 24,
       r: radius,
-      vy: speedBase + Math.random() * 115 * heightScale * prof.speedFactor,
+      vy: speedBase + Math.random() * 52 * heightScale * prof.speedFactor,
       gravity: prof.gravity * heightScale,
-      vx: (Math.random() - 0.5) * (65 + prof.swerveAmp * 0.85),
-      swerveAmp: (Math.random() < 0.78 ? prof.swerveAmp * (specialKind === "gem" ? 1.25 : 1.0) : 0),
-      swerveFreq: 2.6 + Math.random() * 3.0,
+      vx: (Math.random() - 0.5) * (48 + prof.swerveAmp * 0.65),
+      swerveAmp: (Math.random() < 0.72 ? prof.swerveAmp * (specialKind === "gem" ? 1.15 : 1.0) : 0),
+      swerveFreq: 2.2 + Math.random() * 2.4,
       age: 0,
       rot: (Math.random() - 0.5) * 0.45,
       vrot: (Math.random() - 0.5) * 2.6,
@@ -2243,8 +2243,8 @@
 
       const slowMoFactor = focusSlowMoLeft > 0 ? 0.56 : 1.0;
       const mult = currentMultiplier();
-      const baseSpawnInterval = (mult > 1 ? prof.spawnBaseSec * 0.84 : prof.spawnBaseSec);
-      const spawnInterval = Math.max(0.17, baseSpawnInterval / (1 + (speedWaveMult - 1) * 0.55));
+      const baseSpawnInterval = (mult > 1 ? prof.spawnBaseSec * 0.88 : prof.spawnBaseSec);
+      const spawnInterval = Math.max(0.24, baseSpawnInterval / (1 + (speedWaveMult - 1) * 0.45));
       spawnAccum += dt * (focusSlowMoLeft > 0 ? 0.72 : 1.0);
       while (spawnAccum >= spawnInterval) {
         spawnAccum -= spawnInterval;
