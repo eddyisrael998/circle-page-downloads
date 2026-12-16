@@ -36,28 +36,29 @@
   }
   .app-shell {
     max-width: 960px; width: 100%; margin: 0 auto;
-    padding: max(8px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(74px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
-    display: flex; flex-direction: column; gap: 10px;
+    padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    display: flex; flex-direction: column; gap: 7px;
   }
   .top-header {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    background: rgba(30, 41, 59, 0.9); border: 1px solid var(--border);
-    border-radius: 18px; padding: 10px 12px; backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(30, 41, 59, 0.88); border: 1px solid var(--border);
+    border-radius: 14px; padding: 6px 10px; backdrop-filter: blur(8px);
   }
-  .brand-row { display: flex; align-items: center; gap: 10px; }
+  .brand-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .brand-logo {
-    width: 38px; height: 38px; border-radius: 12px;
+    width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
     background: linear-gradient(135deg, #38BDF8, #6366F1);
     display: flex; align-items: center; justify-content: center;
-    font-size: 20px; font-weight: 800; box-shadow: 0 4px 16px rgba(56,189,248,0.35);
+    font-size: 16px; font-weight: 800; box-shadow: 0 3px 12px rgba(56,189,248,0.3);
   }
-  .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
-  .brand-sub { font-size: 11px; color: var(--muted); }
-  .header-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .brand-title { font-size: 14px; font-weight: 800; letter-spacing: 0.2px; line-height: 1.15; }
+  .brand-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .pill {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
     background: rgba(56, 189, 248, 0.16); color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.35);
+    white-space: nowrap;
   }
   .pill.gold { background: rgba(245,158,11,0.18); color: #FCD34D; border-color: rgba(245,158,11,0.45); }
   .pill.green { background: rgba(34,197,94,0.18); color: #86EFAC; border-color: rgba(34,197,94,0.45); }
@@ -85,43 +86,43 @@
   @keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 
   .mode-switcher {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
     background: rgba(15, 23, 42, 0.78); border: 1px solid var(--border);
-    padding: 5px; border-radius: 16px;
+    padding: 4px; border-radius: 14px;
   }
   .tab-btn {
     border: none; background: transparent; color: var(--muted);
-    padding: 10px 6px; border-radius: 12px; font-size: 12px; font-weight: 700;
-    cursor: pointer; transition: all 0.18s ease; min-height: 44px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 7px 4px; border-radius: 10px; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.18s ease; min-height: 40px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
   }
   .tab-btn.active {
     background: linear-gradient(135deg, #0284C7, #4F46E5); color: #FFFFFF;
-    box-shadow: 0 4px 14px rgba(56,189,248,0.3);
+    box-shadow: 0 3px 12px rgba(56,189,248,0.3);
   }
   .tab-btn.admin-tab.active { background: linear-gradient(135deg, #D97706, #B45309); }
-  .tab-badge { font-size: 9px; opacity: 0.9; font-weight: 600; }
+  .tab-badge { font-size: 8.5px; opacity: 0.9; font-weight: 600; }
 
-  .panel { display: none; flex-direction: column; gap: 10px; }
+  .panel { display: none; flex-direction: column; gap: 8px; }
   .panel.active { display: flex; }
 
   .card {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 14px;
-    display: flex; flex-direction: column; gap: 10px;
+    border-radius: var(--radius); padding: 10px 11px;
+    display: flex; flex-direction: column; gap: 8px;
   }
   .card.highlight { border-color: rgba(56,189,248,0.48); background: linear-gradient(180deg, rgba(30,41,59,0.95), rgba(15,23,42,0.96)); }
   .card.gold-card { border-color: rgba(245,158,11,0.6); background: linear-gradient(180deg, rgba(120,53,15,0.32), rgba(22,33,54,0.96)); }
-  .card-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .card-sub { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .card-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-sub { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
 
-  .hud-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .hud-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
   .hud-box {
     background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
-    border-radius: 12px; padding: 7px 4px; text-align: center; min-width: 0;
+    border-radius: 10px; padding: 6px 4px; text-align: center; min-width: 0;
   }
-  .hud-val { font-size: clamp(12px, 3.6vw, 16px); font-weight: 800; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hud-lbl { font-size: clamp(8.5px, 2.4vw, 10px); color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; margin-top: 2px; }
+  .hud-val { font-size: clamp(12px, 3.5vw, 15px); font-weight: 800; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hud-lbl { font-size: clamp(8px, 2.2vw, 9.5px); color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; margin-top: 1px; }
 
   .rival-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
@@ -187,9 +188,9 @@
   .frenzy-strip.show { display: flex; }
 
   .arena-wrap {
-    position: relative; width: 100%; height: clamp(300px, 44dvh, 440px);
-    border-radius: 18px; overflow: hidden;
-    border: 2px solid rgba(56,189,248,0.38);
+    position: relative; width: 100%; height: clamp(270px, 39dvh, 410px);
+    border-radius: 16px; overflow: hidden;
+    border: 2px solid rgba(56,189,248,0.42);
     background: linear-gradient(180deg, #0B1222 0%, #162238 100%);
     touch-action: none;
     transition: border-color 0.4s ease, box-shadow 0.4s ease;
@@ -380,39 +381,43 @@
     background: rgba(148,163,184,0.14); color: #94A3B8; border: 1px solid rgba(148,163,184,0.28);
     white-space: nowrap;
   }
-  .diff-bar {
-    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-    background: rgba(15,23,42,0.72); border: 1px solid var(--border);
-    border-radius: 12px; padding: 5px;
+  .auto-level-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 5px;
+    background: linear-gradient(90deg, rgba(15,23,42,0.88), rgba(30,41,59,0.88));
+    border: 1px solid rgba(56,189,248,0.35); border-radius: 12px; padding: 5px 7px;
   }
-  .diff-btn {
-    flex: 1; min-width: 78px; border: 1px solid transparent; border-radius: 9px;
-    background: transparent; color: var(--muted); padding: 7px 6px;
-    font-size: 11px; font-weight: 800; cursor: pointer; transition: all 0.16s ease;
+  .auto-level-label {
+    font-size: 9.5px; font-weight: 900; color: #7DD3FC; text-transform: uppercase;
+    letter-spacing: 0.4px; white-space: nowrap; flex-shrink: 0;
   }
-  .diff-btn.active-normal { background: rgba(56,189,248,0.2); color: #7DD3FC; border-color: rgba(56,189,248,0.5); }
-  .diff-btn.active-hard { background: rgba(245,158,11,0.24); color: #FCD34D; border-color: rgba(245,158,11,0.6); }
-  .diff-btn.active-pro { background: rgba(239,68,68,0.25); color: #FCA5A5; border-color: rgba(239,68,68,0.65); }
-  .tourney-shift-bar {
-    display: none; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
-    background: linear-gradient(90deg, rgba(245,158,11,0.16), rgba(168,85,247,0.18));
-    border: 1px solid rgba(245,158,11,0.48); border-radius: 12px; padding: 6px 10px;
-    font-size: 11px; font-weight: 800; color: #FDE68A;
+  .auto-level-pills {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; flex: 1;
   }
-  .tourney-shift-bar.show { display: flex; }
-  .shift-chips { display: flex; align-items: center; gap: 5px; }
-  .shift-chip {
-    padding: 4px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
-    border: 1px solid rgba(148,163,184,0.28); color: var(--muted); background: rgba(15,23,42,0.65);
+  .lvl-pill {
+    text-align: center; padding: 4px 3px; border-radius: 8px;
+    font-size: 9.5px; font-weight: 800; color: var(--muted);
+    background: rgba(15,23,42,0.72); border: 1px solid rgba(148,163,184,0.18);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     transition: all 0.2s ease;
   }
-  .shift-chip.active-hard {
-    background: rgba(245,158,11,0.28); color: #FCD34D; border-color: #F59E0B;
-    box-shadow: 0 0 10px rgba(245,158,11,0.35);
+  .lvl-pill.active-l1 { background: rgba(56,189,248,0.22); color: #7DD3FC; border-color: #38BDF8; }
+  .lvl-pill.active-l2 { background: rgba(245,158,11,0.24); color: #FCD34D; border-color: #F59E0B; box-shadow: 0 0 10px rgba(245,158,11,0.3); }
+  .lvl-pill.active-l3 { background: rgba(168,85,247,0.26); color: #E9D5FF; border-color: #A855F7; box-shadow: 0 0 12px rgba(168,85,247,0.4); }
+  .lvl-pill.active-l4 { background: rgba(239,68,68,0.28); color: #FCA5A5; border-color: #EF4444; box-shadow: 0 0 14px rgba(239,68,68,0.5); }
+  .item-preview-pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap;
+    padding: 5px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;
+    width: 100%; max-width: 340px;
   }
-  .shift-chip.active-pro {
-    background: rgba(239,68,68,0.28); color: #FCA5A5; border-color: #EF4444;
-    box-shadow: 0 0 12px rgba(239,68,68,0.45);
+  .item-preview-pill.good {
+    background: rgba(34,197,94,0.13); border: 1px solid rgba(34,197,94,0.35); color: #BBF7D0;
+  }
+  .item-preview-pill.bad {
+    background: rgba(239,68,68,0.13); border: 1px solid rgba(239,68,68,0.35); color: #FECACA;
+  }
+  .arena-footer-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    font-size: 10px; color: var(--muted); padding: 0 2px;
   }
   .lb-score { font-weight: 900; color: #38BDF8; font-size: 13px; white-space: nowrap; }
 
@@ -584,26 +589,20 @@
         <span id="arenaRoundBadge" class="pill">Career Mode</span>
       </div>
 
-      <!-- Difficulty Selector (Practice Mode) -->
-      <div id="diffBar" class="diff-bar" role="group" aria-label="Game Difficulty">
-        <button id="diffNormalBtn" class="diff-btn" type="button">🍃 Normal</button>
-        <button id="diffHardBtn" class="diff-btn active-hard" type="button">🔥 Hard</button>
-        <button id="diffProBtn" class="diff-btn" type="button">⚡ Grandmaster</button>
-      </div>
-
-      <!-- Tournament Irregular Shift Strip (Hard & Grandmaster ONLY — No Normal Mode!) -->
-      <div id="tourneyShiftBar" class="tourney-shift-bar" aria-live="polite">
-        <span id="tourneyShiftCaption">⚡ Tournament Live Shift (Irregular):</span>
-        <div class="shift-chips">
-          <span id="shiftChipHard" class="shift-chip active-hard">🔥 Hard</span>
-          <span style="opacity:0.7;">⇄</span>
-          <span id="shiftChipPro" class="shift-chip">⚡ Grandmaster</span>
+      <!-- Automatic Shifting Level Strip (Used for BOTH Practice & Tournament — Changes Automatically!) -->
+      <div id="autoLevelBar" class="auto-level-bar" aria-live="polite">
+        <span class="auto-level-label">AUTO LVL</span>
+        <div class="auto-level-pills">
+          <span id="lvlPill1" class="lvl-pill active-l1">🔥 L1 Fast</span>
+          <span id="lvlPill2" class="lvl-pill">⚡ L2 Surge</span>
+          <span id="lvlPill3" class="lvl-pill">🚀 L3 Hyper</span>
+          <span id="lvlPill4" class="lvl-pill">💀 L4 Insane</span>
         </div>
       </div>
 
       <!-- Frenzy Active Strip (Registered Tournament Players Only) -->
       <div id="frenzyStrip" class="frenzy-strip">
-        <span id="frenzyStripLabel">⚡ 2X FRENZY LIVE! +10 Good / -6 Hazard</span>
+        <span id="frenzyStripLabel">⚡ 2X FRENZY LIVE! +10 Good / -8 Hazard</span>
         <span id="frenzyCountdown">03:00</span>
       </div>
 
@@ -615,7 +614,7 @@
         </div>
         <div class="hud-box">
           <div class="hud-val" id="hudStreak">0/10</div>
-          <div class="hud-lbl">Streak (+15)</div>
+          <div class="hud-lbl">Streak Bonus</div>
         </div>
         <div class="hud-box">
           <div class="hud-val" id="hudCycleTimer">∞</div>
@@ -641,8 +640,8 @@
           <div id="rivalProgressFill" class="rival-fill"></div>
         </div>
         <div class="rival-chase-foot">
-          <span id="rivalModeCaption">🔥 Live Practice Chase • Tap good items to overtake!</span>
-          <button id="shareRankBtn" class="btn btn-green btn-sm" type="button" style="min-height:28px;padding:3px 10px;font-size:10.5px;">📲 Share Rank Card</button>
+          <span id="rivalModeCaption" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🔥 Tap study gear to overtake!</span>
+          <button id="shareRankBtn" class="btn btn-green btn-sm" type="button" style="min-height:28px;padding:3px 11px;font-size:10.5px;white-space:nowrap;flex-shrink:0;">📲 Share Rank</button>
         </div>
       </div>
 
@@ -651,10 +650,10 @@
         <canvas id="gameCanvas" aria-label="Study Rush falling objects game canvas"></canvas>
         <div id="redFlash" class="red-flash"></div>
 
-        <!-- Minimal Full-Screen Board Overlay (Score on left, Pause & Exit on right) -->
+        <!-- Minimal Full-Screen Board Overlay (Score & Level on left, Pause & Exit on right) -->
         <div class="fs-float-hud" aria-live="polite">
           <div class="fs-hud-pills">
-            <span class="fs-hud-chip" id="fsScorePill">⭐ 0 • 🔥 0/10</span>
+            <span class="fs-hud-chip" id="fsScorePill">⭐ 0 • 🔥 0/10 • L1</span>
           </div>
           <div class="fs-hud-actions">
             <button id="fsPauseBtn" class="fs-mini-btn" type="button" aria-label="Pause or resume game">⏸</button>
@@ -664,14 +663,20 @@
 
         <!-- Start / Pause Overlay -->
         <div id="startOverlay" class="arena-overlay show">
-          <div style="font-size:38px;">📚⚡🎯</div>
-          <div style="font-size:18px;font-weight:900;" id="overlayTitle">Tap Study Items, Dodge Distractions!</div>
-          <div class="card-sub" id="overlayDesc" style="max-width:340px;">
-            Good Items (+5): 📖 Book, ✒️ Pen, 🧽 Eraser, ✏️ Sharpener, 🧭 Compass, 📏 Ruler.<br/>
-            Hazards (-3): 💣 Bomb, 🎮 Gamepad, 🍷 Wine, 🚬 Cigarette.<br/>
-            10 Good in a row = +15 Streak Bonus!
+          <div style="font-size:28px;line-height:1;">📚⚡🎯</div>
+          <div style="font-size:16px;font-weight:900;" id="overlayTitle">Tap Study Gear, Dodge Distractions!</div>
+          <div class="item-preview-pill good">
+            <span>✅ Tap:</span>
+            <span>📖 ✒️ 🔬 🧮 🧪 💻 🌍 📐 🧠 🎓 🌟 💎 ⏳</span>
           </div>
-          <button id="startPlayBtn" class="btn btn-primary" type="button" style="min-width:210px;">▶ Start Playing (Full Screen)</button>
+          <div class="item-preview-pill bad">
+            <span>❌ Dodge:</span>
+            <span>💣 🎮 🍷 🚬 📱 📺 🎰 🍺 😴 💀 🔥 🃏</span>
+          </div>
+          <div class="card-sub" id="overlayDesc" style="max-width:320px;font-size:10.5px;">
+            Levels shift automatically (Fast → Surge → Hyper → Insane). Watch out for ⚠️ trap decoys &amp; catch ⏳ for Focus Slow-Mo!
+          </div>
+          <button id="startPlayBtn" class="btn btn-primary" type="button" style="min-width:220px;padding:12px 20px;">▶ Play Full Screen</button>
         </div>
 
         <!-- 10-Min Mandatory Cooldown Overlay -->
@@ -686,17 +691,10 @@
         </div>
       </div>
 
-      <div class="btn-row">
-        <button id="pauseResumeBtn" class="btn btn-outline" type="button">▶ Start</button>
-        <button id="practiceShareBtn" class="btn btn-green" type="button">📲 Share Rank</button>
-      </div>
-
-      <div class="legend-row">
-        <span>✅ Good (+5) • 🌟 Turbo (+15)</span>
-        <span>❌ Hazards (-3/-5) • ⚠️ Decoy Flips!</span>
-        <span id="speedPaceBadge">🔥 Hard • 1.2x</span>
-        <span id="inputModeBadge">🖱️ Mouse &amp; 👆 Touch Ready</span>
-        <span id="antiCheatBadge">🛡️ Anti-Cheat: 12 taps/s max</span>
+      <div class="arena-footer-bar">
+        <span id="speedPaceBadge">🔥 Lv1 Fast • Auto-Shifting</span>
+        <span id="inputModeBadge">👆 Full-Screen Touch &amp; 🖱️ Mouse</span>
+        <span id="antiCheatBadge">🛡️ Anti-Cheat: 12/s</span>
       </div>
     </div>
   </section>
@@ -846,18 +844,34 @@
   const STORAGE_KEY = "circlepage_study_rush_v1";
   const ADMIN_PASS = "ADMIN2026";
   const GOOD_ITEMS = [
-    { icon: "📖", label: "Book", color: "#38BDF8" },
-    { icon: "✒️", label: "Pen", color: "#22C55E" },
+    { icon: "📖", label: "Textbook", color: "#38BDF8" },
+    { icon: "✒️", label: "Fountain Pen", color: "#22C55E" },
     { icon: "🧽", label: "Eraser", color: "#34D399" },
-    { icon: "✏️", label: "Sharpener", color: "#60A5FA" },
+    { icon: "✏️", label: "Pencil", color: "#60A5FA" },
     { icon: "🧭", label: "Compass", color: "#2DD4BF" },
-    { icon: "📏", label: "Ruler", color: "#A3E635" }
+    { icon: "📏", label: "Ruler", color: "#A3E635" },
+    { icon: "🧮", label: "Calculator", color: "#38BDF8" },
+    { icon: "🔬", label: "Microscope", color: "#818CF8" },
+    { icon: "🧪", label: "Lab Flask", color: "#22D3EE" },
+    { icon: "💻", label: "Study Laptop", color: "#60A5FA" },
+    { icon: "🌍", label: "Atlas Globe", color: "#34D399" },
+    { icon: "📐", label: "Set Square", color: "#A3E635" },
+    { icon: "🧠", label: "Brain Power", color: "#F472B6" },
+    { icon: "🎓", label: "Grad Cap", color: "#FBBF24" }
   ];
   const HAZARD_ITEMS = [
     { icon: "💣", label: "Bomb", color: "#EF4444" },
-    { icon: "🎮", label: "Gamepad", color: "#F97316" },
+    { icon: "🎮", label: "Gaming", color: "#F97316" },
     { icon: "🍷", label: "Wine", color: "#DC2626" },
-    { icon: "🚬", label: "Cigarette", color: "#FB7185" }
+    { icon: "🚬", label: "Cigarette", color: "#FB7185" },
+    { icon: "📱", label: "Doomscroll", color: "#F43F5E" },
+    { icon: "📺", label: "Binge TV", color: "#EA580C" },
+    { icon: "🎰", label: "Gambling", color: "#EF4444" },
+    { icon: "🍺", label: "Party Beer", color: "#D97706" },
+    { icon: "😴", label: "Oversleep", color: "#FB7185" },
+    { icon: "💀", label: "Fail Trap", color: "#E11D48" },
+    { icon: "🔥", label: "Burnout", color: "#F97316" },
+    { icon: "🃏", label: "Cheat Card", color: "#DC2626" }
   ];
 
   const KENYAN_FIRST = [
@@ -1469,7 +1483,7 @@
       p.tournamentScore = 0;
       p.eliminated = false;
     });
-    state.announcement = "🚀 Round 1 (Days 1–5) LIVE! Hard ⇄ Grandmaster Irregular Shifts active & surprise 2X/3X Frenzies armed!";
+    state.announcement = "🚀 Round 1 (Days 1–5) LIVE! Automatic Shifting Speed Levels (L1→L4 Insane) & surprise 2X/3X Frenzies armed!";
     notifyHostAnnouncement("Study Rush Tournament Round 1 Started!", state.announcement);
     saveState();
     pushLiveTournamentState();
@@ -1621,90 +1635,170 @@
   let chaseTracker = { mode: "", rivalId: "", startScore: 0 }; // Smooth real-time progress per chased rival
   let chaseFlashTimer = null;
   let speedWaveElapsed = 0;
-  let speedWaveDuration = 16 + Math.random() * 16; // Random 16–32s wave before returning to base speed
+  let speedWaveDuration = 11 + Math.random() * 10;
   let speedWaveMult = 1.0;
   let speedWaveFastAnnounced = false;
   let lastPaceLabel = "";
+  let focusSlowMoLeft = 0; // Triggered by catching rare ⏳ Focus Hourglass!
+  let runElapsedSec = 0;
 
-  // Tournament Irregular Difficulty Shift (strictly Hard ⇄ Grandmaster — NEVER Normal!)
-  function pickIrregularShiftSeconds() {
-    // Unpredictable mix: occasional rapid burst (4–7s) or sustained surge (8–18s)
-    return Math.random() < 0.35
-      ? (4.0 + Math.random() * 3.5)
-      : (8.0 + Math.random() * 10.5);
-  }
-  let tourneyShiftElapsed = 0;
-  let tourneyShiftDuration = pickIrregularShiftSeconds();
-
-  function getEffectiveDifficulty() {
-    if (getActivePlayMode() === "tournament") {
-      return state.tournamentDifficulty === "pro" ? "pro" : "hard";
+  // 4 Automatic Dynamic Levels — active & shifting unpredictably in BOTH Practice AND Tournament!
+  const AUTO_LEVELS = [
+    {
+      id: 1,
+      shortTag: "L1",
+      label: "🔥 Lv1 Fast",
+      pillId: "lvlPill1",
+      activeClass: "active-l1",
+      color: "#7DD3FC",
+      speedFactor: 1.42,
+      gravity: 60,
+      maxRamp: 0.45,
+      spawnBaseSec: 0.44,
+      burstChance: 0.20,
+      hazardChance: 0.39,
+      decoyChance: 0.16,
+      phantomChance: 0.0,
+      goldenChance: 0.14,
+      gemChance: 0.05,
+      slowMoChance: 0.04,
+      swerveAmp: 74,
+      hitboxPad: 10,
+      penalty: 4,
+      streakBonus: 15,
+      missSpecialBreaksStreak: false
+    },
+    {
+      id: 2,
+      shortTag: "L2",
+      label: "⚡ Lv2 Surge",
+      pillId: "lvlPill2",
+      activeClass: "active-l2",
+      color: "#FCD34D",
+      speedFactor: 1.72,
+      gravity: 105,
+      maxRamp: 0.55,
+      spawnBaseSec: 0.37,
+      burstChance: 0.34,
+      hazardChance: 0.44,
+      decoyChance: 0.24,
+      phantomChance: 0.10,
+      goldenChance: 0.16,
+      gemChance: 0.08,
+      slowMoChance: 0.055,
+      swerveAmp: 112,
+      hitboxPad: 8,
+      penalty: 5,
+      streakBonus: 20,
+      missSpecialBreaksStreak: true
+    },
+    {
+      id: 3,
+      shortTag: "L3",
+      label: "🚀 Lv3 Hyper",
+      pillId: "lvlPill3",
+      activeClass: "active-l3",
+      color: "#E9D5FF",
+      speedFactor: 2.02,
+      gravity: 145,
+      maxRamp: 0.62,
+      spawnBaseSec: 0.31,
+      burstChance: 0.46,
+      hazardChance: 0.48,
+      decoyChance: 0.29,
+      phantomChance: 0.22,
+      goldenChance: 0.17,
+      gemChance: 0.11,
+      slowMoChance: 0.065,
+      swerveAmp: 148,
+      hitboxPad: 6,
+      penalty: 6,
+      streakBonus: 25,
+      missSpecialBreaksStreak: true
+    },
+    {
+      id: 4,
+      shortTag: "L4",
+      label: "💀 Lv4 Insane",
+      pillId: "lvlPill4",
+      activeClass: "active-l4",
+      color: "#FCA5A5",
+      speedFactor: 2.34,
+      gravity: 190,
+      maxRamp: 0.68,
+      spawnBaseSec: 0.26,
+      burstChance: 0.58,
+      hazardChance: 0.52,
+      decoyChance: 0.33,
+      phantomChance: 0.32,
+      goldenChance: 0.18,
+      gemChance: 0.14,
+      slowMoChance: 0.075,
+      swerveAmp: 185,
+      hitboxPad: 5,
+      penalty: 8,
+      streakBonus: 35,
+      missSpecialBreaksStreak: true
     }
-    return state.difficulty || "hard";
+  ];
+
+  let autoLevelIdx = 0; // 0..3 -> shifts automatically in BOTH Practice & Tournament!
+  function pickAutoLevelShiftSeconds() {
+    // Frequent unpredictable shifts: 4.5s–11s so players must constantly adapt!
+    return Math.random() < 0.42
+      ? (4.5 + Math.random() * 3.0)
+      : (7.5 + Math.random() * 4.5);
   }
+  function pickNextAutoLevelIndex(currentIdx) {
+    // Weight higher intensity levels as run progresses, while always shifting to a DIFFERENT level
+    const r = Math.random();
+    let weights;
+    if (runElapsedSec < 12) {
+      weights = [0.22, 0.44, 0.26, 0.08];
+    } else if (runElapsedSec < 32) {
+      weights = [0.10, 0.30, 0.38, 0.22];
+    } else {
+      weights = [0.08, 0.22, 0.36, 0.34];
+    }
+    const candidates = [];
+    let totalW = 0;
+    for (let i = 0; i < AUTO_LEVELS.length; i++) {
+      if (i === currentIdx) continue;
+      candidates.push({ idx: i, w: weights[i] });
+      totalW += weights[i];
+    }
+    let acc = 0;
+    const target = r * totalW;
+    for (let i = 0; i < candidates.length; i++) {
+      acc += candidates[i].w;
+      if (target <= acc) return candidates[i].idx;
+    }
+    return candidates[candidates.length - 1].idx;
+  }
+  let levelShiftElapsed = 0;
+  let levelShiftDuration = pickAutoLevelShiftSeconds();
 
   function getDifficultyProfile() {
-    const d = getEffectiveDifficulty();
-    if (d === "pro") {
-      return {
-        label: "⚡ Grandmaster",
-        speedFactor: 1.48,
-        maxRamp: 0.92,
-        hazardChance: 0.42,
-        decoyChance: 0.24,
-        goldenChance: 0.16,
-        swerveAmp: 78,
-        hitboxPad: 10,
-        missGoldenBreaksStreak: true
-      };
-    }
-    if (d === "normal") {
-      return {
-        label: "🍃 Normal",
-        speedFactor: 1.0,
-        maxRamp: 0.55,
-        hazardChance: 0.30,
-        decoyChance: 0.08,
-        goldenChance: 0.12,
-        swerveAmp: 22,
-        hitboxPad: 16,
-        missGoldenBreaksStreak: false
-      };
-    }
-    return {
-      label: "🔥 Hard",
-      speedFactor: 1.24,
-      maxRamp: 0.78,
-      hazardChance: 0.36,
-      decoyChance: 0.18,
-      goldenChance: 0.15,
-      swerveAmp: 54,
-      hitboxPad: 13,
-      missGoldenBreaksStreak: true
-    };
+    return AUTO_LEVELS[autoLevelIdx] || AUTO_LEVELS[1];
   }
 
-  function updateTournamentShiftUI() {
-    const isTourney = getActivePlayMode() === "tournament";
-    const diffBar = document.getElementById("diffBar");
-    const shiftBar = document.getElementById("tourneyShiftBar");
-    const chipHard = document.getElementById("shiftChipHard");
-    const chipPro = document.getElementById("shiftChipPro");
-    if (diffBar) diffBar.style.display = isTourney ? "none" : "flex";
-    if (shiftBar) shiftBar.classList.toggle("show", isTourney);
-    if (chipHard && chipPro) {
-      const td = state.tournamentDifficulty === "pro" ? "pro" : "hard";
-      chipHard.className = "shift-chip" + (td === "hard" ? " active-hard" : "");
-      chipPro.className = "shift-chip" + (td === "pro" ? " active-pro" : "");
-    }
+  function updateAutoLevelUI() {
+    const active = getDifficultyProfile();
+    AUTO_LEVELS.forEach(function (lv) {
+      const el = document.getElementById(lv.pillId);
+      if (el) {
+        el.className = "lvl-pill" + (lv.id === active.id ? (" " + lv.activeClass) : "");
+      }
+    });
   }
 
   function updateSpeedPaceBadge() {
     const el = document.getElementById("speedPaceBadge");
     if (!el) return;
     const prof = getDifficultyProfile();
+    const slowTag = focusSlowMoLeft > 0 ? " • ⏳ SLOW-MO" : "";
     const eff = (speedWaveMult * prof.speedFactor).toFixed(1);
-    const label = prof.label + " • " + eff + "x";
+    const label = prof.label + " • " + eff + "x" + slowTag;
     if (label !== lastPaceLabel) {
       lastPaceLabel = label;
       el.textContent = label;
@@ -1746,17 +1840,19 @@
     comboStreak = 0;
     spawnAccum = 0;
     hoverPos = null;
+    focusSlowMoLeft = 0;
+    runElapsedSec = 0;
     speedWaveElapsed = 0;
-    speedWaveDuration = 16 + Math.random() * 16;
+    speedWaveDuration = 10 + Math.random() * 9;
     speedWaveMult = 1.0;
     speedWaveFastAnnounced = false;
-    tourneyShiftElapsed = 0;
-    tourneyShiftDuration = pickIrregularShiftSeconds();
-    updateTournamentShiftUI();
+    autoLevelIdx = Math.random() < 0.5 ? 0 : 1; // Starts briskly at Lv1 Fast or Lv2 Surge!
+    levelShiftElapsed = 0;
+    levelShiftDuration = pickAutoLevelShiftSeconds();
+    updateAutoLevelUI();
     updateSpeedPaceBadge();
     if (showOverlay) {
       document.getElementById("startOverlay").classList.add("show");
-      document.getElementById("pauseResumeBtn").textContent = "▶ Start";
       const fsPause = document.getElementById("fsPauseBtn");
       if (fsPause) fsPause.textContent = "▶";
     }
@@ -1810,7 +1906,6 @@
     document.getElementById("startOverlay").classList.remove("show");
     running = true;
     lastFrameTs = performance.now();
-    document.getElementById("pauseResumeBtn").textContent = "⏸ Pause";
     const fsPause = document.getElementById("fsPauseBtn");
     if (fsPause) fsPause.textContent = "⏸";
     if (!rafId) rafId = requestAnimationFrame(loop);
@@ -1819,60 +1914,103 @@
   function pauseGame() {
     running = false;
     flushLiveScoreSync();
-    const ovVisible = document.getElementById("startOverlay").classList.contains("show");
-    const nextLabel = ovVisible ? "▶ Start" : "▶ Resume";
-    document.getElementById("pauseResumeBtn").textContent = nextLabel;
     const fsPause = document.getElementById("fsPauseBtn");
     if (fsPause) fsPause.textContent = "▶";
   }
 
-  function spawnItem() {
+  function spawnItem(forceType, xHint) {
     const wrap = document.getElementById("arenaWrap");
     const w = wrap.clientWidth || 340;
-    const h = wrap.clientHeight || 360;
+    const h = wrap.clientHeight || 420;
+    const heightScale = Math.max(1.0, h / 410);
     const mult = currentMultiplier();
     const prof = getDifficultyProfile();
-    const hazardChance = Math.min(0.52, prof.hazardChance + (mult > 1 ? 0.06 : 0));
-    const isHazard = Math.random() < hazardChance;
-    const isDecoy = !isHazard && Math.random() < prof.decoyChance;
-    const isGolden = !isHazard && !isDecoy && Math.random() < prof.goldenChance;
+    const hazardChance = Math.min(0.58, prof.hazardChance + (mult > 1 ? 0.05 : 0));
+
+    let isHazard = forceType === "hazard" ? true : (forceType === "good" ? false : (Math.random() < hazardChance));
+    let isDecoy = !isHazard && forceType !== "good" && Math.random() < prof.decoyChance;
+    let specialKind = ""; // "" | "turbo" | "gem" | "slowmo"
+    if (!isHazard && !isDecoy) {
+      const rSpec = Math.random();
+      if (rSpec < prof.slowMoChance && focusSlowMoLeft <= 0) {
+        specialKind = "slowmo";
+      } else if (rSpec < prof.slowMoChance + prof.gemChance) {
+        specialKind = "gem";
+      } else if (rSpec < prof.slowMoChance + prof.gemChance + prof.goldenChance) {
+        specialKind = "turbo";
+      }
+    }
+    const isPhantom = isHazard && Math.random() < prof.phantomChance;
     const pool = isHazard ? HAZARD_ITEMS : GOOD_ITEMS;
     const pick = pool[Math.floor(Math.random() * pool.length)];
-    const baseRadius = Math.max(21, Math.min(33, Math.floor(w * 0.08)));
-    const radius = isGolden ? Math.max(18, baseRadius - 5) : baseRadius;
-    const speedBase = (mult > 1 ? 158 : 122) * prof.speedFactor * (isGolden ? 1.24 : 1.0);
+
+    // Tighter, crisper targets at higher levels so full-screen tapping demands real precision!
+    const baseRadius = Math.max(20, Math.min(30, Math.floor(w * 0.072)));
+    const radius = specialKind === "gem" ? Math.max(17, baseRadius - 6)
+      : (specialKind === "turbo" ? Math.max(18, baseRadius - 4) : baseRadius);
+
+    const speedBoost = specialKind === "gem" ? 1.34 : (specialKind === "turbo" ? 1.22 : (specialKind === "slowmo" ? 1.08 : 1.0));
+    const speedBase = (mult > 1 ? 215 : 178) * heightScale * prof.speedFactor * speedBoost;
+    const spawnX = (typeof xHint === "number")
+      ? Math.max(radius + 14, Math.min(w - radius - 14, xHint))
+      : (radius + 14 + Math.random() * Math.max(40, w - (radius + 14) * 2));
+
+    let icon = pick.icon;
+    let color = isDecoy ? "#F59E0B" : pick.color;
+    let label = pick.label;
+    if (specialKind === "turbo") { icon = "🌟"; color = "#FACC15"; label = "Turbo Star"; }
+    else if (specialKind === "gem") { icon = "💎"; color = "#38BDF8"; label = "A+ Gem"; }
+    else if (specialKind === "slowmo") { icon = "⏳"; color = "#22D3EE"; label = "Focus Slow-Mo"; }
+
     items.push({
-      x: radius + 14 + Math.random() * Math.max(40, w - (radius + 14) * 2),
-      y: -radius - 8,
+      x: spawnX,
+      y: -radius - 8 - Math.random() * 24,
       r: radius,
-      vy: speedBase + Math.random() * 95 * prof.speedFactor,
-      vx: (Math.random() - 0.5) * (36 + prof.swerveAmp * 0.6),
-      swerveAmp: (Math.random() < 0.65 ? prof.swerveAmp : 0),
-      swerveFreq: 2.2 + Math.random() * 2.4,
+      vy: speedBase + Math.random() * 115 * heightScale * prof.speedFactor,
+      gravity: prof.gravity * heightScale,
+      vx: (Math.random() - 0.5) * (65 + prof.swerveAmp * 0.85),
+      swerveAmp: (Math.random() < 0.78 ? prof.swerveAmp * (specialKind === "gem" ? 1.25 : 1.0) : 0),
+      swerveFreq: 2.6 + Math.random() * 3.0,
       age: 0,
-      rot: (Math.random() - 0.5) * 0.4,
-      vrot: (Math.random() - 0.5) * 1.8,
+      rot: (Math.random() - 0.5) * 0.45,
+      vrot: (Math.random() - 0.5) * 2.6,
       isHazard: isHazard,
       isDecoy: isDecoy,
       decoyFlipped: false,
-      flipAtY: h * (0.30 + Math.random() * 0.24),
-      isGolden: isGolden,
-      icon: isGolden ? "🌟" : pick.icon,
-      color: isGolden ? "#FACC15" : (isDecoy ? "#F59E0B" : pick.color),
-      label: isGolden ? "Turbo Star" : pick.label
+      flipAtY: h * (0.24 + Math.random() * 0.28),
+      isPhantom: isPhantom,
+      specialKind: specialKind,
+      isGolden: specialKind === "turbo" || specialKind === "gem",
+      icon: icon,
+      color: color,
+      label: label
     });
+  }
+
+  function spawnWaveDrop() {
+    const wrap = document.getElementById("arenaWrap");
+    const w = wrap.clientWidth || 340;
+    const prof = getDifficultyProfile();
+    spawnItem(null, null);
+    // High-skill burst waves: spawn paired opposite-type drops so players must aim with precision!
+    if (Math.random() < prof.burstChance) {
+      const anchorX = 48 + Math.random() * Math.max(60, w - 96);
+      const offset = (Math.random() < 0.5 ? 1 : -1) * (68 + Math.random() * 64);
+      spawnItem("good", anchorX);
+      spawnItem("hazard", anchorX + offset);
+    }
   }
 
   function spawnParticles(x, y, color, count) {
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 65 + Math.random() * 170;
+      const spd = 75 + Math.random() * 190;
       particles.push({
         x: x, y: y,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 35,
-        life: 0.55 + Math.random() * 0.3,
-        maxLife: 0.85,
+        vy: Math.sin(ang) * spd - 40,
+        life: 0.52 + Math.random() * 0.28,
+        maxLife: 0.8,
         r: 3 + Math.random() * 4,
         color: color
       });
@@ -1880,7 +2018,7 @@
   }
 
   function spawnPopup(x, y, text, color) {
-    popups.push({ x: x, y: y, text: text, color: color, life: 0.9, vy: -58 });
+    popups.push({ x: x, y: y, text: text, color: color, life: 0.9, vy: -64 });
   }
 
   function handleArenaTap(clientX, clientY) {
@@ -1898,7 +2036,6 @@
     const rect = canvas.getBoundingClientRect();
     const x = clientX - rect.left;
     const y = clientY - rect.top;
-    const effDiff = getEffectiveDifficulty();
     const prof = getDifficultyProfile();
 
     for (let i = items.length - 1; i >= 0; i--) {
@@ -1917,30 +2054,37 @@
         const beforeRival = beforeIdx > 0 ? beforeRanked[beforeIdx - 1] : null;
 
         if (it.isHazard) {
-          const penalty = (effDiff === "pro" ? 5 : 3) * mult;
+          const penalty = prof.penalty * mult;
           comboStreak = 0;
           if (isTourney) me.tournamentScore = Math.max(0, me.tournamentScore - penalty);
           else me.practiceScore = Math.max(0, me.practiceScore - penalty);
           scheduleLiveScoreSync(false);
 
           sfxHazard();
-          triggerVibrate(140);
-          shakeTime = 0.24;
+          triggerVibrate(150);
+          shakeTime = 0.26;
           const flash = document.getElementById("redFlash");
           flash.classList.add("hit");
-          setTimeout(function () { flash.classList.remove("hit"); }, 160);
-          spawnParticles(it.x, it.y, "#EF4444", 16);
-          spawnPopup(it.x, it.y, "-" + penalty + (it.decoyFlipped ? " DECOY!" : (mult > 1 ? " (" + mult + "X!)" : "")), "#FCA5A5");
+          setTimeout(function () { flash.classList.remove("hit"); }, 170);
+          spawnParticles(it.x, it.y, "#EF4444", 18);
+          const tag = it.decoyFlipped ? " DECOY!" : (it.isPhantom ? " PHANTOM!" : (mult > 1 ? " (" + mult + "X!)" : ""));
+          spawnPopup(it.x, it.y, "-" + penalty + tag, "#FCA5A5");
         } else {
-          const basePts = it.isGolden ? 15 : 5;
+          const basePts = it.specialKind === "gem" ? 20 : (it.specialKind === "turbo" ? 15 : (it.specialKind === "slowmo" ? 10 : 5));
           const gain = basePts * mult;
           comboStreak++;
           let bonus = 0;
+          if (it.specialKind === "slowmo") {
+            focusSlowMoLeft = 3.6;
+            playTone(620, "sine", 0.14, 0.12, 0);
+            playTone(880, "sine", 0.18, 0.11, 0.08);
+            spawnPopup(it.x, it.y - 26, "⏳ FOCUS SLOW-MO!", "#22D3EE");
+          }
           if (comboStreak >= 10) {
-            bonus = effDiff === "pro" ? 25 : 15;
+            bonus = prof.streakBonus;
             comboStreak = 0;
             sfxBonus();
-            spawnPopup(it.x, it.y - 26, "+" + bonus + " STREAK BONUS!", "#FDE047");
+            spawnPopup(it.x, it.y - 28, "+" + bonus + " STREAK BONUS!", "#FDE047");
             showToast("🔥 10-Hit Streak! +" + bonus + " Bonus Points!");
           } else {
             sfxGood(comboStreak);
@@ -1950,9 +2094,11 @@
           else me.practiceScore += totalGain;
           scheduleLiveScoreSync(bonus > 0);
 
-          spawnParticles(it.x, it.y, it.isGolden ? "#FACC15" : "#38BDF8", 10);
-          spawnParticles(it.x, it.y, "#22C55E", 8);
-          spawnPopup(it.x, it.y, "+" + gain + (it.isGolden ? " TURBO!" : (mult > 1 ? " (" + mult + "X)" : "")), it.isGolden ? "#FDE047" : "#86EFAC");
+          spawnParticles(it.x, it.y, it.color || "#38BDF8", it.specialKind ? 15 : 10);
+          spawnParticles(it.x, it.y, "#22C55E", 7);
+          const popTag = it.specialKind === "gem" ? " A+ GEM!"
+            : (it.specialKind === "turbo" ? " TURBO!" : (mult > 1 ? " (" + mult + "X)" : ""));
+          spawnPopup(it.x, it.y, "+" + gain + popTag, it.specialKind === "gem" ? "#7DD3FC" : (it.specialKind === "turbo" ? "#FDE047" : "#86EFAC"));
 
           const afterRanked = isTourney ? getTournamentRanked(false) : getPracticeRanked(false);
           const afterIdx = afterRanked.findIndex(function (p) { return p.isUser; });
@@ -1986,7 +2132,7 @@
     e.preventDefault();
     const badge = document.getElementById("inputModeBadge");
     if (badge) {
-      badge.textContent = e.pointerType === "mouse" ? "🖱️ PC Mouse Active (Space = Pause)" : (e.pointerType === "pen" ? "✏️ Stylus Active" : "👆 Touch Active");
+      badge.textContent = e.pointerType === "mouse" ? "🖱️ PC Mouse (Space = Pause)" : (e.pointerType === "pen" ? "✏️ Stylus" : "👆 Touch");
     }
     handleArenaTap(e.clientX, e.clientY);
   }, { passive: false });
@@ -2018,17 +2164,21 @@
     lastFrameTs = ts;
     const wrap = document.getElementById("arenaWrap");
     const w = wrap.clientWidth || 340;
-    const h = wrap.clientHeight || 360;
+    const h = wrap.clientHeight || 420;
 
     ctx.clearRect(0, 0, w, h);
 
     ctx.save();
     if (shakeTime > 0) {
       shakeTime = Math.max(0, shakeTime - dt);
-      ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+      ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
     }
 
-    ctx.strokeStyle = currentMultiplier() > 1 ? "rgba(250,204,21,0.09)" : "rgba(56,189,248,0.06)";
+    const activeProfForBg = getDifficultyProfile();
+    ctx.strokeStyle = focusSlowMoLeft > 0
+      ? "rgba(34,211,238,0.14)"
+      : (currentMultiplier() > 1 ? "rgba(250,204,21,0.09)"
+        : (activeProfForBg.id >= 4 ? "rgba(239,68,68,0.09)" : "rgba(56,189,248,0.06)"));
     ctx.lineWidth = 1;
     for (let gx = 40; gx < w; gx += 52) {
       ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
@@ -2037,79 +2187,95 @@
       ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
     }
 
+    // Dynamic vertical speed lines during Hyper / Insane levels!
+    if (running && activeProfForBg.id >= 3 && focusSlowMoLeft <= 0) {
+      ctx.strokeStyle = activeProfForBg.id === 4 ? "rgba(248,113,113,0.16)" : "rgba(192,132,252,0.14)";
+      ctx.lineWidth = 1.5;
+      const lineCount = activeProfForBg.id === 4 ? 10 : 6;
+      for (let s = 0; s < lineCount; s++) {
+        const sx = ((s * 97 + Math.floor(ts * 0.08)) % Math.max(100, w));
+        const sy = ((s * 173 + ts * 0.65) % Math.max(120, h));
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx, sy + (activeProfForBg.id === 4 ? 54 : 34));
+        ctx.stroke();
+      }
+    }
+
     if (running) {
-      // In Official Tournament mode, irregularly shift between Hard & Grandmaster (never Normal!)
-      if (getActivePlayMode() === "tournament") {
-        tourneyShiftElapsed += dt;
-        if (tourneyShiftElapsed >= tourneyShiftDuration) {
-          tourneyShiftElapsed = 0;
-          tourneyShiftDuration = pickIrregularShiftSeconds();
-          state.tournamentDifficulty = (state.tournamentDifficulty === "pro") ? "hard" : "pro";
-          updateTournamentShiftUI();
-          const shiftedToPro = state.tournamentDifficulty === "pro";
-          spawnPopup(
-            w * 0.5,
-            56,
-            shiftedToPro ? "⚡ SHIFT → GRANDMASTER!" : "🔥 SHIFT → HARD SURGE!",
-            shiftedToPro ? "#FCA5A5" : "#FCD34D"
-          );
-          playTone(shiftedToPro ? 780 : 540, "triangle", 0.14, 0.1, 0);
-          triggerVibrate(35);
-        }
+      runElapsedSec += dt;
+      if (focusSlowMoLeft > 0) {
+        focusSlowMoLeft = Math.max(0, focusSlowMoLeft - dt);
+      }
+
+      // AUTOMATIC unpredictable level shifts in BOTH Practice & Tournament!
+      levelShiftElapsed += dt;
+      if (levelShiftElapsed >= levelShiftDuration) {
+        levelShiftElapsed = 0;
+        levelShiftDuration = pickAutoLevelShiftSeconds();
+        autoLevelIdx = pickNextAutoLevelIndex(autoLevelIdx);
+        updateAutoLevelUI();
+        const shiftedProf = getDifficultyProfile();
+        spawnPopup(w * 0.5, 76, "⚡ SHIFT → " + shiftedProf.label.toUpperCase() + "!", shiftedProf.color);
+        playTone(460 + shiftedProf.id * 115, "triangle", 0.14, 0.11, 0);
+        triggerVibrate(35);
+        updateHud();
       }
 
       const prof = getDifficultyProfile();
       speedWaveElapsed += dt;
       if (speedWaveElapsed >= speedWaveDuration) {
         speedWaveElapsed = 0;
-        speedWaveDuration = 14 + Math.random() * 14;
+        speedWaveDuration = 10 + Math.random() * 9;
         speedWaveMult = 1.0;
         speedWaveFastAnnounced = false;
-        spawnPopup(w * 0.5, 42, "⚡ Pace Reset — Stay Sharp!", "#7DD3FC");
-      } else if (speedWaveElapsed > 3) {
-        const rampProgress = Math.min(1, (speedWaveElapsed - 3) / Math.max(7, speedWaveDuration - 4));
+      } else if (speedWaveElapsed > 2) {
+        const rampProgress = Math.min(1, (speedWaveElapsed - 2) / Math.max(5, speedWaveDuration - 3));
         speedWaveMult = 1.0 + rampProgress * prof.maxRamp;
-        if (speedWaveMult >= 1.32 && !speedWaveFastAnnounced) {
+        if (speedWaveMult >= 1.28 && !speedWaveFastAnnounced) {
           speedWaveFastAnnounced = true;
-          spawnPopup(w * 0.5, 42, "🔥 Speeding Up! HARD SURGE!", "#FDE047");
+          spawnPopup(w * 0.5, 56, "🔥 OVERDRIVE SPEED!", "#FDE047");
         }
       } else {
         speedWaveMult = 1.0;
       }
       updateSpeedPaceBadge();
 
+      const slowMoFactor = focusSlowMoLeft > 0 ? 0.56 : 1.0;
       const mult = currentMultiplier();
-      const baseSpawnInterval = (mult > 1 ? 0.40 : 0.54) / prof.speedFactor;
-      const spawnInterval = Math.max(0.24, baseSpawnInterval / (1 + (speedWaveMult - 1) * 0.5));
-      spawnAccum += dt;
+      const baseSpawnInterval = (mult > 1 ? prof.spawnBaseSec * 0.84 : prof.spawnBaseSec);
+      const spawnInterval = Math.max(0.17, baseSpawnInterval / (1 + (speedWaveMult - 1) * 0.55));
+      spawnAccum += dt * (focusSlowMoLeft > 0 ? 0.72 : 1.0);
       while (spawnAccum >= spawnInterval) {
         spawnAccum -= spawnInterval;
-        spawnItem();
+        spawnWaveDrop();
       }
+
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i];
         it.age += dt;
-        it.y += it.vy * speedWaveMult * dt;
+        it.vy += (it.gravity || 0) * speedWaveMult * slowMoFactor * dt;
+        it.y += it.vy * speedWaveMult * slowMoFactor * dt;
         const swerveVel = it.swerveAmp > 0 ? Math.cos(it.age * it.swerveFreq) * it.swerveAmp : 0;
-        it.x += (it.vx + swerveVel) * dt;
-        it.rot += it.vrot * dt;
+        it.x += (it.vx + swerveVel) * slowMoFactor * dt;
+        it.rot += it.vrot * slowMoFactor * dt;
 
         // Shapeshifter decoy flips into a Hazard mid-fall!
         if (it.isDecoy && !it.decoyFlipped && it.y >= it.flipAtY) {
           it.decoyFlipped = true;
           it.isHazard = true;
-          it.icon = "💣";
+          it.icon = Math.random() < 0.5 ? "💣" : "💀";
           it.color = "#EF4444";
-          spawnParticles(it.x, it.y, "#F59E0B", 6);
+          spawnParticles(it.x, it.y, "#F59E0B", 7);
           spawnPopup(it.x, it.y - 16, "⚠️ TRAP!", "#FCA5A5");
         }
 
         if (it.x < it.r + 6) { it.x = it.r + 6; it.vx = Math.abs(it.vx); }
         if (it.x > w - it.r - 6) { it.x = w - it.r - 6; it.vx = -Math.abs(it.vx); }
         if (it.y > h + it.r + 24) {
-          if (it.isGolden && prof.missGoldenBreaksStreak && comboStreak > 0) {
+          if (it.isGolden && prof.missSpecialBreaksStreak && comboStreak > 0) {
             comboStreak = 0;
-            spawnPopup(Math.min(w - 60, Math.max(60, it.x)), h - 32, "Missed 🌟! Streak 0", "#FCA5A5");
+            spawnPopup(Math.min(w - 70, Math.max(70, it.x)), h - 38, "Missed " + it.icon + "! Streak 0", "#FCA5A5");
             updateHud();
           }
           items.splice(i, 1);
@@ -2117,12 +2283,16 @@
       }
     }
 
-    // Draw falling items (with PC mouse hover targeting ring + decoy warning pulse + golden glow)
+    // Draw falling items (with hover ring + decoy warning pulse + phantom blink + special aura)
     items.forEach(function (it) {
       const isHovered = hoverPos && Math.hypot(hoverPos.x - it.x, hoverPos.y - it.y) <= (it.r + 12);
       ctx.save();
       ctx.translate(it.x, it.y);
       ctx.rotate(it.rot);
+      if (it.isPhantom) {
+        // Phantom hazards subtly pulse opacity so players must track their swerve!
+        ctx.globalAlpha = 0.38 + 0.62 * Math.abs(Math.sin(it.age * 5.2));
+      }
       if (isHovered) {
         ctx.beginPath();
         ctx.arc(0, 0, it.r + 6, 0, Math.PI * 2);
@@ -2131,7 +2301,6 @@
         ctx.stroke();
       }
       if (it.isDecoy && !it.decoyFlipped) {
-        // Subtle flickering amber ring hints this item might mutate into a trap!
         ctx.beginPath();
         ctx.arc(0, 0, it.r + 4, 0, Math.PI * 2);
         ctx.setLineDash([4, 4]);
@@ -2143,14 +2312,16 @@
       ctx.beginPath();
       ctx.arc(0, 0, it.r, 0, Math.PI * 2);
       ctx.fillStyle = it.isHazard
-        ? "rgba(239,68,68,0.26)"
-        : (it.isGolden ? "rgba(250,204,21,0.28)" : "rgba(34,197,94,0.18)");
+        ? "rgba(239,68,68,0.28)"
+        : (it.specialKind === "gem" ? "rgba(56,189,248,0.32)"
+          : (it.specialKind === "slowmo" ? "rgba(34,211,238,0.32)"
+            : (it.specialKind === "turbo" ? "rgba(250,204,21,0.30)" : "rgba(34,197,94,0.18)")));
       ctx.fill();
-      ctx.lineWidth = it.isGolden ? 3 : 2.5;
+      ctx.lineWidth = it.specialKind ? 3 : 2.4;
       ctx.strokeStyle = it.color;
       ctx.stroke();
 
-      ctx.font = Math.max(19, Math.round(it.r * 0.94)) + "px sans-serif";
+      ctx.font = Math.max(18, Math.round(it.r * 0.94)) + "px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(it.icon, 0, 2);
@@ -2426,9 +2597,11 @@
 
     const fsScore = document.getElementById("fsScorePill");
     if (fsScore) {
+      const prof = getDifficultyProfile();
       const mult = currentMultiplier();
       const multTag = mult > 1 ? (" • ⚡" + mult + "X") : "";
-      fsScore.textContent = "⭐ " + (isTourney ? me.tournamentScore : me.practiceScore) + " • 🔥 " + comboStreak + "/10" + multTag;
+      const slowTag = focusSlowMoLeft > 0 ? " • ⏳" : "";
+      fsScore.textContent = "⭐ " + (isTourney ? me.tournamentScore : me.practiceScore) + " • 🔥 " + comboStreak + "/10 • " + prof.shortTag + multTag + slowTag;
     }
 
     updateRivalChaseBar(isTourney);
@@ -2982,15 +3155,7 @@
     document.getElementById("panelLeaderboards").classList.toggle("active", state.activeTab === "leaderboards");
     document.getElementById("panelAdmin").classList.toggle("active", HOST.isAdmin && state.activeTab === "admin");
 
-    const dn = document.getElementById("diffNormalBtn");
-    const dh = document.getElementById("diffHardBtn");
-    const dp = document.getElementById("diffProBtn");
-    if (dn && dh && dp) {
-      dn.className = "diff-btn" + (state.difficulty === "normal" ? " active-normal" : "");
-      dh.className = "diff-btn" + (state.difficulty === "hard" ? " active-hard" : "");
-      dp.className = "diff-btn" + (state.difficulty === "pro" ? " active-pro" : "");
-    }
-    updateTournamentShiftUI();
+    updateAutoLevelUI();
     updateSpeedPaceBadge();
 
     renderGlobalBanner();
@@ -3006,22 +3171,6 @@
   document.getElementById("tabLeaderboards").onclick = function () { switchTab("leaderboards"); };
   document.getElementById("tabAdmin").onclick = function () { if (HOST.isAdmin) switchTab("admin"); };
 
-  function setDifficulty(level) {
-    if (getActivePlayMode() === "tournament") {
-      showToast("⚡ Tournament uses Hard & Grandmaster only (irregular live shifts)!");
-      return;
-    }
-    state.difficulty = level;
-    saveState();
-    renderAll();
-    showToast(level === "pro" ? "⚡ GRANDMASTER Mode! Elite speed, razor swerves, traps & +25 streak bonus!"
-      : (level === "hard" ? "🔥 HARD Mode! Fast swerves, trap decoys & turbo stars!"
-        : "🍃 Normal Mode active."));
-  }
-  document.getElementById("diffNormalBtn").onclick = function () { setDifficulty("normal"); };
-  document.getElementById("diffHardBtn").onclick = function () { setDifficulty("hard"); };
-  document.getElementById("diffProBtn").onclick = function () { setDifficulty("pro"); };
-
   document.getElementById("soundToggleBtn").onclick = function () {
     state.soundOn = !state.soundOn;
     saveState();
@@ -3034,11 +3183,7 @@
   document.getElementById("fsPauseBtn").onclick = function () {
     if (running) pauseGame(); else startGame();
   };
-  document.getElementById("pauseResumeBtn").onclick = function () {
-    if (running) pauseGame(); else startGame();
-  };
   document.getElementById("shareRankBtn").onclick = function () { shareRankCard(getActivePlayMode()); };
-  document.getElementById("practiceShareBtn").onclick = function () { shareRankCard(getActivePlayMode()); };
   document.getElementById("cooldownSwitchPracticeBtn").onclick = function () { switchTab("practice"); };
 
   document.getElementById("lbBtnPractice").onclick = function () { state.lbView = "practice"; renderLeaderboards(); };
