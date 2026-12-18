@@ -583,6 +583,7 @@
               <button class="btn btn-soft" style="padding:5px 10px; font-size:12px;" onclick="flipPcBookPage(1)">Next Page →</button>
             </div>
           </div>
+          <div id="pc-book-bg-progress" style="display:none; margin-top:8px; padding:7px 12px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; font-size:12.5px; font-weight:600;"></div>
         </div>
 
         <div id="pc-book-reader-surface" style="background:#fffdf9; border:1.5px solid #e2d8cc; border-radius:16px; padding:16px;">
@@ -857,9 +858,9 @@
       <section id="pane-workspace" class="grid">
         <div class="card">
           <span class="pill pill-new">NEW-USER GUIDE • FULL KENYAN SYLLABUS BOOKS &amp; DRAWINGS</span>
-          <h3>KLB, CBC, KCSE &amp; University Books with Full Notes +</h3>
+          <h3>KLB, CBC, KCSE &amp; University Books — Fast Full Chapters</h3>
           <p>
-            Search any book (Grade 1–Form 4 follows the <strong>Kenyan KICD CBC &amp; KCSE syllabus</strong> like KLB and Made Familiar, plus University/Postgraduate textbooks). Every book opens with <strong>full multi-chapter notes, Full Notes + deep-dive expansion, labeled AI diagrams, worked solutions,</strong> and 1-click Voice Tutor teaching.
+            Search any book (Grade 1–Form 4 follows the <strong>Kenyan KICD CBC &amp; KCSE syllabus</strong> like KLB and Made Familiar, plus University/Postgraduate textbooks). Chapters 1–3 open <strong>immediately in full</strong> while remaining chapters load automatically in the background, complete with <strong>worked solutions, textbook diagrams where applicable,</strong> and 1-click Voice Tutor teaching.
           </p>
         </div>
         <div class="card">
@@ -1463,11 +1464,59 @@
         .replace(/\b(?!(?:Kenyan\s+Syllabus|National\s+Syllabus|Senior|Junior|High|Secondary|Primary)\b)[A-Z][a-zA-Z'’-]+(?:\s+[A-Z][a-zA-Z'’-]+){0,2}\s+(?:High\s+School|Secondary\s+School|Primary\s+School|Joint\s+Mock)\b/g, "Kenyan Syllabus Revision");
     }
 
-    function buildPcLabeledDiagramSvg(subjectHint, titleText) {
-      const h = (subjectHint + " " + titleText).toLowerCase();
+    const PC_EXPLICIT_DIAGRAM_REGEX = /\b(?:draw\s+(?:a\s+|the\s+|me\s+a\s+)?(?:labeled\s+|labelled\s+)?(?:diagram|figure|sketch|drawing|chart|graph|illustration|structure|circuit|map)|sketch\s+(?:a\s+|the\s+)?(?:labeled\s+|labelled\s+)?(?:diagram|figure|structure|circuit|graph|apparatus)|illustrate\s+with\s+a\s+diagram|show\s+(?:a\s+|the\s+)?(?:labeled\s+|labelled\s+)?diagram|label\s+(?:a\s+|the\s+)?diagram|live\s+diagram\s*:)\b/i;
+    const PC_VISUAL_SUBJECT_REGEX = /\b(?:biology|biological|botany|zoology|anatomy|physiology|medicine|nursing|physics|mechanics|optics|electromagnetism|thermodynamics|electronics|chemistry|organic\s+chemistry|inorganic\s+chemistry|biochemistry|integrated\s+science|science\s+and\s+tech(?:nology)?|general\s+science|environmental\s+science|mathematics|maths|math|geometry|trigonometry|calculus|statistics|algebra|geography|geology|earth\s+science|astronomy|meteorology|agriculture|agronomy|horticulture|home\s+science|engineering|technical\s+drawing|metalwork|woodwork|electricity|aviation|computer\s+(?:studies|science|architecture)|robotics|economics|microeconomics|macroeconomics)\b/i;
+    const PC_NON_DIAGRAM_SUBJECT_REGEX = /\b(?:english|english\s+language|literature|literature\s+in\s+english|set\s*books?|grammar|comprehension|cloze\s+test|oral\s+skills|listening\s+and\s+speaking|functional\s+writing|imaginative\s+composition|creative\s+writing|composition|essay\s+writing|essay|poetry|poems?|novels?|drama|plays?|short\s+stories|oral\s+literature|reading\s+skills|writing\s+skills|spelling|vocabulary|punctuation|parts\s+of\s+speech|tenses|verbs|nouns|adjectives|adverbs|pronouns|prepositions|conjunctions|clauses|phrases|direct\s+and\s+indirect\s+speech|reported\s+speech|active\s+and\s+passive\s+voice|sentence\s+synthesis|idioms|proverbs|phrasal\s+verbs|kiswahili|fasihi|insha|lugha|sarufi|ufahamu|isimujamii|ushairi|riwaya|tamthilia|hadithi\s+fupi|french|german|arabic|spanish|foreign\s+language|sign\s+language|c\.?r\.?e\.?|i\.?r\.?e\.?|h\.?r\.?e\.?|christian\s+religious\s+education|islamic\s+religious\s+education|hindu\s+religious\s+education|religious\s+education|history\s+and\s+government|world\s+history|kenyan\s+history|history|civics|citizenship|philosophy|ethics|constitutional\s+law|criminal\s+law|contract\s+law|business\s+law|commercial\s+law|international\s+law|family\s+law|law\s+of\s+contract|law\s+of\s+torts|legal\s+studies|jurisprudence|journalism|public\s+speaking|communication\s+skills|life\s+skills|letter\s+writing|summary\s+writing)\b/i;
+    const PC_GENUINE_DIAGRAM_CONCEPT_REGEX = /\b(?:plant\s+cell|animal\s+cell|eukaryotic\s+cell|cell\s+wall|chloroplast|vacuole|mitochondri(?:on|a)|organelle|root\s+hair|xylem|phloem|stomata|mesophyll|photosynthesis|osmosis|mitosis|meiosis|human\s+heart|mammalian\s+heart|atrium|ventricle|aorta|circulatory\s+system|digestive\s+system|respiratory\s+system|alveoli|nephron|kidney\s+structure|mammalian\s+skin|human\s+eye|human\s+ear|tooth\s+structure|neuron|reflex\s+arc|reproductive\s+system|flower\s+structure|food\s+web|food\s+chain|lab(?:oratory)?\s+apparatus|titration|distillation|chromatography|electrolysis|atomic\s+structure|electron\s+shell|covalent\s+bond|ionic\s+bond|electric\s+circuit|series\s+circuit|parallel\s+circuit|ohm'?s\s+law|resistor|ammeter|voltmeter|convex\s+lens|concave\s+lens|concave\s+mirror|convex\s+mirror|ray\s+diagram|focal\s+length|refraction|transverse\s+wave|longitudinal\s+wave|wavelength|magnetic\s+field|solenoid|electric\s+motor|generator|transformer|pulley|lever|free[\s-]body|force\s+vector|pythagoras|hypotenuse|right[\s-]angled\s+triangle|trigonometry|circle\s+theorem|geometric\s+construction|loci|locus|bearing|quadratic\s+(?:graph|curve)|parabola|histogram|ogive|tree\s+diagram|venn\s+diagram|vector\s+diagram|water\s+cycle|hydrological\s+cycle|carbon\s+cycle|nitrogen\s+cycle|soil\s+profile|contour\s+map|fold\s+mountain|rift\s+valley|volcan(?:o|ic\s+cone)|river\s+profile|landform|rain\s+gauge|barometer|supply\s+and\s+demand|demand\s+curve|supply\s+curve|logic\s+gate|network\s+topology|cpu\s+architecture)\b/i;
+
+    function isPcExplicitDiagramRequest(text) {
+      return PC_EXPLICIT_DIAGRAM_REGEX.test(String(text || "").trim());
+    }
+
+    function isPcNonDiagramTextSubject(subject, title, query) {
+      const header = [subject, title, query].filter(Boolean).join(" ").trim();
+      if (!header) return false;
+      if (PC_VISUAL_SUBJECT_REGEX.test(header)) return false;
+      return PC_NON_DIAGRAM_SUBJECT_REGEX.test(header);
+    }
+
+    function hasPcGenuineTextbookDiagramConcept(text) {
+      return PC_GENUINE_DIAGRAM_CONCEPT_REGEX.test(String(text || ""));
+    }
+
+    function shouldAllowPcAutoDiagram(subject, title, content, userRequest, explicitlyRequested) {
+      if (explicitlyRequested || isPcExplicitDiagramRequest(userRequest)) return true;
+      const header = [subject, title, userRequest].filter(Boolean).join(" ").trim();
+      const opening = String(content || "").slice(0, 360);
+      if (isPcNonDiagramTextSubject(subject, title, userRequest)) return false;
+      if (isPcNonDiagramTextSubject("", "", opening) && !PC_VISUAL_SUBJECT_REGEX.test(header)) return false;
+      const combined = [subject, title, userRequest, String(content || "").slice(0, 2800)].filter(Boolean).join(" ");
+      if (hasPcGenuineTextbookDiagramConcept(combined)) return true;
+      if (!String(content || "").trim() && PC_VISUAL_SUBJECT_REGEX.test(header)) return true;
+      return false;
+    }
+
+    function detectPcLiveDiagramKind(text, explicitlyRequested) {
+      const low = String(text || "").toLowerCase();
+      if (!explicitlyRequested && isPcNonDiagramTextSubject("", "", low.slice(0, 280))) return null;
+      if (/(human\s+heart|mammalian\s+heart|circulatory\s+system|ventricle|atrium|aorta)/i.test(low)) return "heart";
+      if (/(electric\s+circuit|series\s+circuit|parallel\s+circuit|ohm'?s\s+law|resistor|ammeter|voltmeter|current\s+electricity)/i.test(low)) return "circuit";
+      if (/(transverse\s+wave|longitudinal\s+wave|wavelength|crest\s+and\s+trough|ray\s+diagram|convex\s+lens|physics\s+wave)/i.test(low)) return "wave";
+      if (/(pythagoras|hypotenuse|right[\s-]angled\s+triangle|trigonometry|circle\s+theorem|geometry)/i.test(low)) return "triangle";
+      if (/(atomic\s+structure|electron\s+shell|protons.*neutrons|covalent\s+bond|ionic\s+bond|chemistry)/i.test(low)) return "atom";
+      if (/(plant\s+cell|animal\s+cell|chloroplast|vacuole|osmosis|photosynthesis|stomata|xylem|phloem|biology)/i.test(low)) return "cell";
+      return explicitlyRequested ? "flow" : null;
+    }
+
+    function buildPcLabeledDiagramSvg(subjectHint, titleText, options) {
+      const allowGenericFallback = Boolean(options && options.allowGenericFallback);
+      const h = (String(subjectHint || "") + " " + String(titleText || "")).toLowerCase();
+      if (!allowGenericFallback && isPcNonDiagramTextSubject(subjectHint, titleText, "")) {
+        return "";
+      }
       const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
       const heading = esc(titleText || "Labeled Diagram");
-      if (/(bio|cell|plant|animal|osmosis|transport|leaf|heart|digest|respir)/i.test(h)) {
+      if (/(biology|plant\s+cell|animal\s+cell|chloroplast|vacuole|osmosis|photosynthesis|stomata|xylem|phloem|human\s+heart|mammalian\s+heart|circulatory|respiratory|digestive|nephron|integrated\s+science)/i.test(h)) {
         return `<svg viewBox="0 0 560 220" width="100%" style="max-width:540px;height:auto;border-radius:8px;background:#fcfbf8;">
           <text x="16" y="24" font-size="13" font-weight="700" fill="#1c2842">${heading}</text>
           <rect x="130" y="42" width="210" height="148" rx="18" fill="#e8f5ee" stroke="#2f6f5e" stroke-width="4"/>
@@ -1487,7 +1536,7 @@
           <text x="12" y="92" font-size="11.5" font-weight="700" fill="#2f6f5e">Cell Membrane</text>
         </svg>`;
       }
-      if (/(phys|circuit|ohm|current|volt|electric|resistor|light|wave|force)/i.test(h)) {
+      if (/(physics|electric\s+circuit|ohm'?s\s+law|resistor|ammeter|voltmeter|convex\s+lens|ray\s+diagram|transverse\s+wave|wavelength|electromagnetism|force\s+vector)/i.test(h)) {
         return `<svg viewBox="0 0 560 220" width="100%" style="max-width:540px;height:auto;border-radius:8px;background:#fcfbf8;">
           <text x="16" y="24" font-size="13" font-weight="700" fill="#1c2842">${heading}</text>
           <rect x="110" y="55" width="320" height="120" fill="none" stroke="#1c2842" stroke-width="3"/>
@@ -1508,7 +1557,7 @@
           <text x="218" y="198" font-size="12" font-weight="700" fill="#1c2842">Ohm's Law: V = I × R</text>
         </svg>`;
       }
-      if (/(math|trig|triangle|geom|circle|angle|pythag|quadrat|algebra|calc)/i.test(h)) {
+      if (/(mathematics|maths|trigonometry|pythagoras|right[\s-]angled\s+triangle|geometry|circle\s+theorem|quadratic\s+graph|parabola|vector\s+diagram|histogram|ogive)/i.test(h)) {
         return `<svg viewBox="0 0 560 220" width="100%" style="max-width:540px;height:auto;border-radius:8px;background:#fcfbf8;">
           <text x="16" y="24" font-size="13" font-weight="700" fill="#1c2842">${heading}</text>
           <polygon points="150,175 400,175 150,55" fill="#eff6ff" stroke="#1c2842" stroke-width="3"/>
@@ -1521,6 +1570,9 @@
           <text x="284" y="102" font-size="12" font-weight="700" fill="#c25a3c">Hypotenuse (c)</text>
           <text x="368" y="64" font-size="12" font-weight="700" fill="#1c2842">a² + b² = c²</text>
         </svg>`;
+      }
+      if (!allowGenericFallback) {
+        return "";
       }
       return `<svg viewBox="0 0 560 215" width="100%" style="max-width:540px;height:auto;border-radius:8px;background:#fcfbf8;">
         <text x="16" y="24" font-size="13" font-weight="700" fill="#1c2842">${heading}</text>
@@ -1546,7 +1598,7 @@
       const notes = (document.getElementById("pc-book-notes").value || "").trim();
       const box = document.getElementById("pc-book-diagram-box");
       if (!box) return;
-      const svg = buildPcLabeledDiagramSvg(notes + " " + title, "Labeled Diagram: " + title);
+      const svg = buildPcLabeledDiagramSvg(notes + " " + title, "Labeled Diagram: " + title, { allowGenericFallback: true });
       box.innerHTML = svg;
       box.style.display = "block";
       if (pcLoadedBook && pcLoadedBook.pages[pcLoadedBookPageIdx]) {
@@ -1760,17 +1812,80 @@
           }
         ];
       }
+      if (/\b(english|grammar|comprehension|literature|composition|functional\s+writing|oral\s+skills|poetry|set\s*books?)\b/i.test(lower) && !PC_VISUAL_SUBJECT_REGEX.test(lower)) {
+        return [
+          {
+            title: "Chapter 1: Grammar, Parts of Speech & Sentence Structure",
+            subtopics: ["Nouns, pronouns, verbs, tenses & subject-verb agreement", "Adjectives, adverbs, prepositions, conjunctions & interjections", "Simple, compound & complex sentences; clauses & phrases", "Direct & indirect (reported) speech, active & passive voice, punctuation"],
+            diagram: false,
+            equations: ""
+          },
+          {
+            title: "Chapter 2: Reading Comprehension, Cloze Test & Summary Writing",
+            subtopics: ["Skimming, scanning & inference from unseen passages", "Contextual vocabulary, figurative language & tone identification", "Cloze test strategies: collocations, connectors & tense consistency", "Note-making & summary writing within word limits"],
+            diagram: false,
+            equations: ""
+          },
+          {
+            title: "Chapter 3: Functional Writing & Imaginative Composition",
+            subtopics: ["Official letters, memos, minutes, reports & speeches", "CVs, application letters, recipes, notices & book reviews", "Narrative, descriptive & argumentative essay planning", "Paragraph unity, coherence, transitions & examiner grading rubrics"],
+            diagram: false,
+            equations: ""
+          },
+          {
+            title: "Chapter 4: Oral Skills, Listening & Speaking Mastery",
+            subtopics: ["Pronunciation, stress, intonation, homophones & silent letters", "Oral narratives, proverbs, riddles, tongue twisters & songs", "Etiquette, turn-taking, interviews, debates & negotiation skills", "Public speaking confidence & overcoming stage fright"],
+            diagram: false,
+            equations: ""
+          },
+          {
+            title: "Chapter 5: Literature, Poetry & Set Book Analysis",
+            subtopics: ["Plot, setting, character traits & thematic development", "Stylistic devices: metaphor, simile, irony, satire & symbolism", "Analyzing unseen poetry: persona, mood, rhythm & rhyme scheme", "Writing high-scoring context & essay responses with textual evidence"],
+            diagram: false,
+            equations: ""
+          }
+        ];
+      }
+      if (/\b(kiswahili|fasihi|insha|sarufi|ufahamu|lugha|isimujamii|ushairi)\b/i.test(lower)) {
+        return [
+          {
+            title: "Sura ya 1: Sarufi na Matumizi ya Lugha",
+            subtopics: ["Aina za maneno na ngeli za Kiswahili", "Nyakati, hali, mnyambuliko wa vitenzi na ukanushaji", "Sentensi sahili, ambatano na changamano", "Usemezano (usemi halisi na usemi wa taarifa) na vinyume"],
+            diagram: false,
+            equations: ""
+          },
+          {
+            title: "Sura ya 2: Ufahamu, Ufupisho na Isimujamii",
+            subtopics: ["Mbinu za kujibu maswali ya ufahamu kwa ufasaha", "Kanuni za kuandika ufupisho kwa idadi ya maneno", "Sajili mbalimbali za lugha katika jamii (mahakamani, sokoni, hospitalini)", "Sababu za makosa ya kisarufi na matumizi sahihi ya lugha"],
+            diagram: false,
+            equations: ""
+          },
+          {
+            title: "Sura ya 3: Uandishi wa Insha (Kiuamilifu na Kisanii)",
+            subtopics: ["Barua rasmi, kumbukumbu, ripoti, hotuba na tahariri", "Insha za methali, mdokezo na masimulizi", "Mpangilio wa aya, mtiririko wa mawazo na alama za uakifishaji", "Vigezo vya usahihishaji wa insha katika mitihani ya kitaifa"],
+            diagram: false,
+            equations: ""
+          },
+          {
+            title: "Sura ya 4: Fasihi Simulizi na Fasihi Andishi",
+            subtopics: ["Tanzu na vipera vya fasihi simulizi (hadithi, semi, maigizo, ushairi)", "Uchambuzi wa ushairi: bahari, vina, mizani, dhamira na maudhui", "Uchambuzi wa riwaya, tamthilia na hadithi fupi", "Mbinu za lugha na mbinu za sanaa pamoja na wahusika"],
+            diagram: false,
+            equations: ""
+          }
+        ];
+      }
+      const fallbackAllowDiag = shouldAllowPcAutoDiagram(query, "", "", query, false);
       return [
         {
           title: "Chapter 1: Foundations, Core Definitions & Classification — " + query,
           subtopics: ["Official syllabus scope & core definitions", "Key classifications & distinguishing properties", "Foundational laws, structures & principles", "Real-world Kenyan & global context"],
-          diagram: true,
+          diagram: fallbackAllowDiag,
           equations: ""
         },
         {
           title: "Chapter 2: Core Mechanisms, Processes & Governing Rules — " + query,
           subtopics: ["Step-by-step operating sequence & mechanisms", "Internal & external controlling factors", "Comparisons between related syllabus concepts", "Worked examples & analytical derivations"],
-          diagram: true,
+          diagram: fallbackAllowDiag,
           equations: ""
         },
         {
@@ -1782,7 +1897,7 @@
         {
           title: "Chapter 4: Applied Problem Solving, Analysis & Synthesis",
           subtopics: ["Multi-step examination problem patterns", "Connecting concepts across syllabus strands", "Environmental, social & technological applications", "High-yield marking-scheme keywords & pitfalls"],
-          diagram: true,
+          diagram: false,
           equations: ""
         },
         {
@@ -1794,6 +1909,87 @@
       ];
     }
 
+    let pcBookBgLoadToken = 0;
+    let pcBookBgTimer = null;
+
+    function buildPcFullChapterPage(ch, chNum, query, resolvedLevel, syllabusBadge) {
+      const subtopicSections = ch.subtopics.map(function(sub, sIdx) {
+        return chNum + "." + (sIdx + 1) + " " + sub.toUpperCase() + "\n" +
+          "• Official Syllabus Explanation: Master the exact textbook definition, core structure/principles, and step-by-step reasoning behind " + sub + " as examined at " + resolvedLevel + ".\n" +
+          "• Mechanisms & Key Details: Connect structural features or governing laws directly to their functions, causes, effects, and measurable outcomes.\n" +
+          "• Practical / Real-World Application: Apply " + sub + " to standard Kenyan classroom experiments, local environmental/economic examples, and structured national exam scenarios.";
+      }).join("\n\n");
+
+      const chapterNotes =
+        "FULL SYLLABUS CHAPTER NOTES — " + ch.title.toUpperCase() + "\n" +
+        "Curriculum Standard: " + syllabusBadge + "\n\n" +
+        "CHAPTER LEARNING OUTCOMES:\n" +
+        ch.subtopics.map(function(sub) { return "• Explain and apply " + sub + " accurately in exams and practical tasks."; }).join("\n") + "\n\n" +
+        "COMPLETE SUBTOPIC-BY-SUBTOPIC NOTES:\n" +
+        subtopicSections + "\n\n" +
+        "PRACTICAL INVESTIGATION / CASE STUDY GUIDE:\n" +
+        "• Aim: Investigate and verify the key syllabus principle in " + ch.title + ".\n" +
+        "• Apparatus / Materials: Standard school laboratory apparatus or verified curriculum data sources.\n" +
+        "• Procedure & Control: Conduct fair, repeatable observations while holding control variables constant.\n" +
+        "• Expected Observation & Conclusion: Link recorded results directly back to the exact textbook law or concept.\n\n" +
+        "EXAM MARKING-SCHEME TIPS & COMMON PITFALLS:\n" +
+        "• Use exact approved textbook terminology (KLB / KICD CBC / KNEC) — vague everyday words lose marks.\n" +
+        "• Always include SI units on numerical answers, balance chemical equations, and label diagrams only where applicable to the topic.\n\n" +
+        "END-OF-CHAPTER ANONYMIZED SYLLABUS REVISION QUESTIONS:\n" +
+        "Q1 (4 marks): Define the primary concept in " + ch.subtopics[0] + " and explain two key characteristics.\n" +
+        "Q2 (6 marks): Describe step-by-step the mechanism or relationship involved in " + (ch.subtopics[1] || ch.title) + ".\n" +
+        "Q3 (6 marks): Explain how " + (ch.subtopics[2] || ch.title) + " is applied in a practical investigation or Kenyan real-world context.\n\n" +
+        "━━━━━━━━━━━━━━━━━━━━\n" +
+        "WORKED SOLUTIONS & ANSWERS\n" +
+        "• Ans Q1: State the exact syllabus definition using official textbook terms (2 marks), then explain two distinct features clearly linked to function (2 marks).\n" +
+        "• Ans Q2: Present the ordered process step-by-step (4 marks) and identify two controlling factors with reasons (2 marks).\n" +
+        "• Ans Q3: State the Aim/context (1 mark), describe the controlled steps or real-world application (3 marks), and state the verified conclusion (2 marks).";
+
+      const pageDiagramSvg = (ch.diagram && shouldAllowPcAutoDiagram(query, ch.title, "", query, false))
+        ? buildPcLabeledDiagramSvg(query + " " + ch.title, "Figure " + chNum + ": " + ch.title, { allowGenericFallback: false })
+        : "";
+
+      return {
+        title: ch.title,
+        diagramSvg: pageDiagramSvg,
+        notes: chapterNotes,
+        equations: ch.equations || "",
+        isLoading: false
+      };
+    }
+
+    function buildPcFinalRevisionPage(chapters, query, resolvedLevel) {
+      return {
+        title: "Final Chapter: Full-Book Topical Revision & Complete Worked Solutions",
+        diagramSvg: "",
+        notes:
+          "COMPREHENSIVE ANONYMIZED SYLLABUS REVISION EXAM (" + resolvedLevel + ")\n" +
+          "Covers ALL " + chapters.length + " chapters in " + query + " (Strictly anonymized — zero school names):\n\n" +
+          chapters.map(function(ch, i) {
+            return "Question " + (i + 1) + " (6 marks — " + ch.title + "): Explain the core principles of " + ch.subtopics[0] + " and illustrate how " + (ch.subtopics[1] || ch.title) + " works in practice.";
+          }).join("\n\n") + "\n\n" +
+          "━━━━━━━━━━━━━━━━━━━━\n" +
+          "COMPLETE STEP-BY-STEP WORKED SOLUTIONS\n" +
+          chapters.map(function(ch, i) {
+            return "• Solution " + (i + 1) + " (" + ch.title + "): Define key syllabus terms precisely (2 marks) → Explain the ordered mechanism/evidence for " + (ch.subtopics[1] || ch.subtopics[0]) + " (2 marks) → Give a clear applied example (2 marks).";
+          }).join("\n"),
+        equations: chapters.map(function(c) { return c.equations; }).filter(Boolean).join("\n"),
+        isLoading: false
+      };
+    }
+
+    function updatePcBookBgProgressBanner(text) {
+      const el = document.getElementById("pc-book-bg-progress");
+      if (!el) return;
+      if (text) {
+        el.textContent = text;
+        el.style.display = "block";
+      } else {
+        el.textContent = "";
+        el.style.display = "none";
+      }
+    }
+
     function searchAndOpenPcStudyBook() {
       const query = sanitizePcSchoolNames((document.getElementById("pc-book-search-input").value || "").trim());
       const cat = document.getElementById("pc-book-category").value || "Auto";
@@ -1802,6 +1998,12 @@
         showFeedback("Type any book, KLB syllabus notes, encyclopedia, Made Familiar revision book, or textbook title first.");
         return;
       }
+      if (pcBookBgTimer) {
+        clearTimeout(pcBookBgTimer);
+        pcBookBgTimer = null;
+      }
+      const loadToken = ++pcBookBgLoadToken;
+
       const lower = query.toLowerCase();
       const resolvedCat = cat !== "Auto"
         ? cat
@@ -1823,6 +2025,7 @@
         : resolvedLevel + " Complete Curriculum";
 
       const chapters = buildKenyanSyllabusChaptersForPc(query, lower, resolvedLevel, syllabusBadge);
+      const INITIAL_FULL_CHAPTERS = Math.min(3, chapters.length);
 
       const tocLines = chapters.map(function(ch, i) {
         return "Page " + (i + 2) + " — " + ch.title + "\n" +
@@ -1838,77 +2041,103 @@
             "Syllabus: " + syllabusBadge + " (" + resolvedLevel + ")\n\n" +
             tocLines + "\n\n" +
             "Page " + (chapters.length + 2) + " — Complete Topical Revision Questions & Worked Answers",
-          equations: ""
+          equations: "",
+          isLoading: false
         }
       ];
 
-      chapters.forEach(function(ch, idx) {
-        const chNum = idx + 1;
-        const subtopicSections = ch.subtopics.map(function(sub, sIdx) {
-          return chNum + "." + (sIdx + 1) + " " + sub.toUpperCase() + "\n" +
-            "• Official Syllabus Explanation: Master the exact textbook definition, core structure/principles, and step-by-step reasoning behind " + sub + " as examined at " + resolvedLevel + ".\n" +
-            "• Mechanisms & Key Details: Connect structural features or governing laws directly to their functions, causes, effects, and measurable outcomes.\n" +
-            "• Practical / Real-World Application: Apply " + sub + " to standard Kenyan classroom experiments, local environmental/economic examples, and structured national exam scenarios.";
-        }).join("\n\n");
+      // Immediately prepare the FIRST 3 CHAPTERS IN FULL so the learner starts reading right away
+      for (let idx = 0; idx < INITIAL_FULL_CHAPTERS; idx++) {
+        builtPages.push(buildPcFullChapterPage(chapters[idx], idx + 1, query, resolvedLevel, syllabusBadge));
+      }
 
-        const chapterNotes =
-          "FULL SYLLABUS CHAPTER NOTES — " + ch.title.toUpperCase() + "\n" +
-          "Curriculum Standard: " + syllabusBadge + "\n\n" +
-          "CHAPTER LEARNING OUTCOMES:\n" +
-          ch.subtopics.map(function(sub) { return "• Explain and apply " + sub + " accurately in exams and practical tasks."; }).join("\n") + "\n\n" +
-          "COMPLETE SUBTOPIC-BY-SUBTOPIC NOTES:\n" +
-          subtopicSections + "\n\n" +
-          "PRACTICAL INVESTIGATION / CASE STUDY GUIDE:\n" +
-          "• Aim: Investigate and verify the key syllabus principle in " + ch.title + ".\n" +
-          "• Apparatus / Materials: Standard school laboratory apparatus or verified curriculum data sources.\n" +
-          "• Procedure & Control: Conduct fair, repeatable observations while holding control variables constant.\n" +
-          "• Expected Observation & Conclusion: Link recorded results directly back to the exact textbook law or concept.\n\n" +
-          "EXAM MARKING-SCHEME TIPS & COMMON PITFALLS:\n" +
-          "• Use exact approved textbook terminology (KLB / KICD CBC / KNEC) — vague everyday words lose marks.\n" +
-          "• Always include SI units on numerical answers, balance chemical equations, and label every diagram cleanly.\n\n" +
-          "END-OF-CHAPTER ANONYMIZED SYLLABUS REVISION QUESTIONS:\n" +
-          "Q1 (4 marks): Define the primary concept in " + ch.subtopics[0] + " and explain two key characteristics.\n" +
-          "Q2 (6 marks): Describe step-by-step the mechanism or relationship involved in " + (ch.subtopics[1] || ch.title) + ".\n" +
-          "Q3 (6 marks): Explain how " + (ch.subtopics[2] || ch.title) + " is applied in a practical investigation or Kenyan real-world context.\n\n" +
-          "━━━━━━━━━━━━━━━━━━━━\n" +
-          "WORKED SOLUTIONS & ANSWERS\n" +
-          "• Ans Q1: State the exact syllabus definition using official textbook terms (2 marks), then explain two distinct features clearly linked to function (2 marks).\n" +
-          "• Ans Q2: Present the ordered process step-by-step (4 marks) and identify two controlling factors with reasons (2 marks).\n" +
-          "• Ans Q3: State the Aim/context (1 mark), describe the controlled steps or real-world application (3 marks), and state the verified conclusion (2 marks).";
-
+      // Queue remaining chapters + Final Revision Chapter as clean live-updating background placeholders
+      const pendingTasks = [];
+      for (let idx = INITIAL_FULL_CHAPTERS; idx < chapters.length; idx++) {
+        const ch = chapters[idx];
+        const pageIdx = builtPages.length;
         builtPages.push({
           title: ch.title,
-          diagramSvg: ch.diagram ? buildPcLabeledDiagramSvg(query + " " + ch.title, "Figure " + chNum + ": " + ch.title) : "",
-          notes: chapterNotes,
-          equations: ch.equations || ""
+          diagramSvg: "",
+          notes:
+            ch.title.toUpperCase() + "\n\n" +
+            "Loading full chapter notes automatically (Chapter " + (idx + 1) + " of " + chapters.length + ")…\n" +
+            "You do NOT need to click any button — full syllabus notes and worked solutions will appear here automatically while you read Chapters 1–3!\n\n" +
+            "SYLLABUS SUBTOPICS BEING PREPARED:\n" +
+            ch.subtopics.map(function(sub, sIdx) { return "   " + (idx + 1) + "." + (sIdx + 1) + "  " + sub; }).join("\n"),
+          equations: "",
+          isLoading: true
         });
-      });
+        pendingTasks.push({ type: "chapter", pageIdx: pageIdx, ch: ch, chNum: idx + 1 });
+      }
 
-      builtPages.push({
-        title: "Final Chapter: Full-Book Topical Revision & Complete Worked Solutions",
-        diagramSvg: "",
-        notes:
-          "COMPREHENSIVE ANONYMIZED SYLLABUS REVISION EXAM (" + resolvedLevel + ")\n" +
-          "Covers ALL " + chapters.length + " chapters in " + query + " (Strictly anonymized — zero school names):\n\n" +
-          chapters.map(function(ch, i) {
-            return "Question " + (i + 1) + " (6 marks — " + ch.title + "): Explain the core principles of " + ch.subtopics[0] + " and illustrate how " + (ch.subtopics[1] || ch.title) + " works in practice.";
-          }).join("\n\n") + "\n\n" +
-          "━━━━━━━━━━━━━━━━━━━━\n" +
-          "COMPLETE STEP-BY-STEP WORKED SOLUTIONS\n" +
-          chapters.map(function(ch, i) {
-            return "• Solution " + (i + 1) + " (" + ch.title + "): Define key syllabus terms precisely (2 marks) → Explain the ordered mechanism/evidence for " + (ch.subtopics[1] || ch.subtopics[0]) + " (2 marks) → Give a clear applied example or labeled sketch reference (2 marks).";
-          }).join("\n"),
-        equations: chapters.map(function(c) { return c.equations; }).filter(Boolean).join("\n")
-      });
+      const finalPageIdx = builtPages.length;
+      if (pendingTasks.length === 0) {
+        builtPages.push(buildPcFinalRevisionPage(chapters, query, resolvedLevel));
+      } else {
+        builtPages.push({
+          title: "Final Chapter: Full-Book Topical Revision & Complete Worked Solutions",
+          diagramSvg: "",
+          notes:
+            "FINAL CHAPTER: TOPICAL REVISION & WORKED SOLUTIONS\n\n" +
+            "Loading full revision questions & worked solutions automatically while you read Chapters 1–3…",
+          equations: "",
+          isLoading: true
+        });
+        pendingTasks.push({ type: "final", pageIdx: finalPageIdx });
+      }
 
       pcLoadedBook = {
         title: query + " (" + resolvedCat + ")",
         level: resolvedLevel,
         pages: builtPages
       };
-      pcLoadedBookPageIdx = 0;
+      // Open directly on Chapter 1 (Page 2) so the learner starts reading full notes immediately
+      pcLoadedBookPageIdx = builtPages.length > 1 ? 1 : 0;
       renderPcLoadedBookPage();
-      showFeedback("Opened \"" + pcLoadedBook.title + "\" (" + builtPages.length + " full syllabus chapter pages with diagrams & worked answers)!");
+
+      if (pendingTasks.length === 0) {
+        updatePcBookBgProgressBanner("");
+        showFeedback("Opened \"" + pcLoadedBook.title + "\" directly on Chapter 1 — all " + chapters.length + " chapters ready in full!");
+      } else {
+        const totalChaptersWithFinal = chapters.length;
+        updatePcBookBgProgressBanner(
+          "Chapters 1–" + INITIAL_FULL_CHAPTERS + " ready in full • Loading Chapters " + (INITIAL_FULL_CHAPTERS + 1) + "–" + totalChaptersWithFinal + " in background…"
+        );
+        showFeedback("Opened Chapter 1 in full! Chapters 1–" + INITIAL_FULL_CHAPTERS + " are ready — remaining chapters are loading automatically as you read.");
+
+        let taskCursor = 0;
+        let loadedChaptersCount = INITIAL_FULL_CHAPTERS;
+        const processNextBgTask = function() {
+          if (loadToken !== pcBookBgLoadToken || !pcLoadedBook) return;
+          if (taskCursor >= pendingTasks.length) {
+            pcBookBgTimer = null;
+            updatePcBookBgProgressBanner("");
+            showFeedback("All " + chapters.length + " chapters & worked solutions for \"" + pcLoadedBook.title + "\" are now ready!");
+            return;
+          }
+          const task = pendingTasks[taskCursor++];
+          const built = task.type === "chapter"
+            ? buildPcFullChapterPage(task.ch, task.chNum, query, resolvedLevel, syllabusBadge)
+            : buildPcFinalRevisionPage(chapters, query, resolvedLevel);
+          pcLoadedBook.pages[task.pageIdx] = built;
+          if (task.type === "chapter") {
+            loadedChaptersCount++;
+            if (loadedChaptersCount < totalChaptersWithFinal) {
+              updatePcBookBgProgressBanner(
+                "Loading remaining chapters in background (" + loadedChaptersCount + "/" + totalChaptersWithFinal + " chapters ready)…"
+              );
+            } else {
+              updatePcBookBgProgressBanner("Finalizing Full-Book Topical Revision & Worked Solutions…");
+            }
+          }
+          if (pcLoadedBookPageIdx === task.pageIdx) {
+            renderPcLoadedBookPage();
+          }
+          pcBookBgTimer = setTimeout(processNextBgTask, 120);
+        };
+        pcBookBgTimer = setTimeout(processNextBgTask, 180);
+      }
     }
 
     function expandPcBookPageNotes() {
@@ -1967,18 +2196,28 @@
           diagBox.style.display = "none";
         }
       }
+      // Hide redundant "Full Notes +" button on full syllabus chapters, TOC, or auto-loading chapters
+      const expandBtn = document.getElementById("pc-expand-notes-btn");
+      if (expandBtn) {
+        const showExpand = !pg.isLoading && !isPcTocPage(pg) && (pg.notes || "").trim().length < 900;
+        expandBtn.style.display = showExpand ? "inline-flex" : "none";
+      }
     }
 
     function flipPcBookPage(delta) {
       if (!pcLoadedBook || !pcLoadedBook.pages.length) return;
-      // Save edits made on current page before flipping
-      const existingDiag = pcLoadedBook.pages[pcLoadedBookPageIdx].diagramSvg || "";
-      pcLoadedBook.pages[pcLoadedBookPageIdx] = {
-        title: document.getElementById("pc-book-page-title").value || "",
-        notes: document.getElementById("pc-book-notes").value || "",
-        equations: document.getElementById("pc-book-equations").value || "",
-        diagramSvg: existingDiag
-      };
+      // Save user edits made on current page before flipping (never overwrite an auto-loading placeholder)
+      const currentPg = pcLoadedBook.pages[pcLoadedBookPageIdx];
+      if (!currentPg.isLoading) {
+        const existingDiag = currentPg.diagramSvg || "";
+        pcLoadedBook.pages[pcLoadedBookPageIdx] = {
+          title: document.getElementById("pc-book-page-title").value || "",
+          notes: document.getElementById("pc-book-notes").value || "",
+          equations: document.getElementById("pc-book-equations").value || "",
+          diagramSvg: existingDiag,
+          isLoading: false
+        };
+      }
       const next = pcLoadedBookPageIdx + delta;
       if (next < 0 || next >= pcLoadedBook.pages.length) return;
       pcLoadedBookPageIdx = next;
@@ -2032,18 +2271,22 @@
         pcTutorSessionLocked = false;
         pcTutorSpeaking = false;
         cancelNaturalPcSpeech();
-        pcTutorSlides = topicPages.map((pg, idx) => ({
-          title: "Topic " + (idx + 1) + " • " + pg.title,
-          body: pg.notes,
-          boardLines: pg.equations ? pg.equations.split(/\n+/).filter(Boolean) : [],
-          diagramSvg: pg.diagramSvg || "",
-          liveDiagramHint: pcLoadedBook.title + " " + pg.title,
-          imageUrl: null
-        }));
+        pcTutorSlides = topicPages.map((pg, idx) => {
+          const allowSlideDiag = Boolean(pg.diagramSvg) || shouldAllowPcAutoDiagram(pcLoadedBook.title, pg.title, pg.notes, "", false);
+          return {
+            subject: pcLoadedBook.title,
+            title: "Topic " + (idx + 1) + " • " + pg.title,
+            body: pg.notes,
+            boardLines: pg.equations ? pg.equations.split(/\n+/).filter(Boolean) : [],
+            diagramSvg: pg.diagramSvg || "",
+            liveDiagramHint: allowSlideDiag ? (pcLoadedBook.title + " " + pg.title) : "",
+            imageUrl: null
+          };
+        });
         pcCurrentSlideIdx = 0;
         renderPcSlideDeck(true);
         togglePcTutorSession();
-        showFeedback("Loaded ALL " + topicPages.length + " topics from \"" + pcLoadedBook.title + "\" (skipped Table of Contents) — teaching live with diagrams!");
+        showFeedback("Loaded ALL " + topicPages.length + " topics from \"" + pcLoadedBook.title + "\" (skipped Table of Contents) — teaching live on the Classroom Board!");
         return;
       }
       const pageNum = document.getElementById("pc-book-page-num").value || "1";
@@ -2059,17 +2302,19 @@
         onPcTutorLearnerLevelChange(detectedLevelVal);
       }
       const prof = getPcTutorLevelProfile(detectedLevelVal, title);
+      const allowSinglePageDiag = shouldAllowPcAutoDiagram(title, title, notes, "", false);
       pcTutorSlides = [{
+        subject: title,
         title: title + " (" + prof.label + ")",
         body: notes,
         boardLines: eqs ? eqs.split(/\n+/).filter(Boolean) : [],
-        liveDiagramHint: title + " " + notes.slice(0, 140),
+        liveDiagramHint: allowSinglePageDiag ? (title + " " + notes.slice(0, 140)) : "",
         imageUrl: null
       }];
       pcCurrentSlideIdx = 0;
       renderPcSlideDeck(true);
       togglePcTutorSession();
-      showFeedback("Teaching \"" + title + "\" live on the Classroom Board with animated diagrams!");
+      showFeedback("Teaching \"" + title + "\" live on the Classroom Board!");
     }
 
     function parseAccountingNumber(raw) {
@@ -2726,10 +2971,14 @@
         diagBox.style.display = "none";
       }
       if (slide) {
-        const diagramSource = (slide.liveDiagramHint || slide.title || "") + " " + (slide.body || "").slice(0, 140);
-        if (slide.liveDiagramHint || slide.diagramSvg || /(cell|heart|leaf|photosynth|circuit|ohm|wave|lens|atom|triangle|pythag|quadrat|water cycle|biology|physics|chem)/i.test(diagramSource)) {
-          startPcLiveDiagramAnimation(diagramSource, slide.title);
+        const slideSubject = slide.subject || (pcActiveRevisionPaper ? pcActiveRevisionPaper.title : "") || (pcLoadedBook ? pcLoadedBook.title : "");
+        const diagramSource = (slide.liveDiagramHint || slide.title || "") + " " + (slide.body || "").slice(0, 180);
+        const allowAutoBoardDiagram = shouldAllowPcAutoDiagram(slideSubject, slide.title, slide.body, slide.liveDiagramHint || "", false);
+        const matchedLiveKind = allowAutoBoardDiagram ? detectPcLiveDiagramKind(diagramSource, false) : null;
+        if (allowAutoBoardDiagram && (slide.diagramSvg || matchedLiveKind)) {
+          startPcLiveDiagramAnimation(diagramSource, slide.title, false);
         } else {
+          if (pcLiveDiagramAnimId) cancelAnimationFrame(pcLiveDiagramAnimId);
           const wrap = document.getElementById("pc-live-diagram-wrap");
           if (wrap) wrap.style.display = "none";
         }
@@ -3164,18 +3413,28 @@
           ? "Question 3 (20 marks): Synthesize a research-grade critical evaluation of " + query + ", addressing counterarguments, empirical evidence, and methodological limitations.\n\nWorked Scholarly Solution 3: Establish a clear thesis (4 marks), synthesize empirical and theoretical arguments with rigorous citations/derivations (10 marks), evaluate edge cases and limitations (4 marks), and conclude concisely (2 marks). Click 'Download Paper + Full Solutions (PDF)' above to save the complete paper and solutions!"
           : "Question 3 (10 marks): Complete the extended analytical question on " + query + " following the national syllabus marking scheme.\n\nStep-by-Step Worked Solution 3: Open with a clear syllabus definition (2 marks), develop three well-reasoned points with evidence or worked steps (6 marks), and finish with a crisp examiner-ready conclusion (2 marks). Click 'Download Paper + Full Solutions (PDF)' above to save or print the anonymized Paper, Solutions & Diagrams!";
 
+      const allowPaperDiagram = shouldAllowPcAutoDiagram(query, query, "", query, false);
+      const q1DiagramSvg = allowPaperDiagram
+        ? buildPcLabeledDiagramSvg(query, "Question 1 Diagram — " + query, { allowGenericFallback: false })
+        : "";
+      const q2DiagramSvg = allowPaperDiagram
+        ? buildPcLabeledDiagramSvg(query + " diagram", "Question 2 Visual Aid — " + query, { allowGenericFallback: false })
+        : "";
+
       pcActiveRevisionPaper = { title: query, level: standardLabel };
       pcTutorSessionLocked = true;
       pcUploadedSingleFile = false;
       pcTutorSlides = [
         {
+          subject: query,
           title: "Question 1 & Immediate Worked Solution — Section A (" + level + ")",
           body: q1Body,
           boardLines: [],
-          diagramSvg: buildPcLabeledDiagramSvg(query, "Question 1 Diagram — " + query),
+          diagramSvg: q1DiagramSvg,
           imageUrl: null
         },
         {
+          subject: query,
           title: "Question 2 & Immediate Worked Solution — Section B (" + prof.stage + ")",
           body: q2Body,
           checkInQuestion: prof.band === "lower_primary"
@@ -3194,10 +3453,11 @@
             "Step 2: Simplify step-by-step and verify boundary conditions",
             "Final Answer: Full marks achieved with complete " + level + " working"
           ]) : [],
-          diagramSvg: buildPcLabeledDiagramSvg(query + " diagram", "Question 2 Visual Aid — " + query),
+          diagramSvg: q2DiagramSvg,
           imageUrl: null
         },
         {
+          subject: query,
           title: "Question 3 & Immediate Worked Solution — Section C (" + prof.stage + ")",
           body: q3Body,
           boardLines: [
@@ -3234,8 +3494,9 @@
       doc.open();
       doc.write("<!doctype html><html><head><title>Circle Page Revision Paper & Solutions</title><style>body{font-family:Segoe UI,Arial,sans-serif;padding:32px;color:#111827;line-height:1.6;}h1{color:#2f6f5e;margin-bottom:4px;}.meta{color:#4b5563;margin-bottom:20px;font-size:14px;}.qblock{border:1px solid #d1d5db;border-radius:10px;padding:14px;margin-bottom:14px;page-break-inside:avoid;}.board{background:#f3f4f6;padding:10px;border-radius:8px;font-family:Consolas,monospace;font-size:13px;margin-top:8px;}.diag{margin:10px 0;text-align:center;}</style></head><body></body></html>");
       doc.close();
+      const hasPaperDiagrams = pcTutorSlides.some((s) => Boolean(s.diagramSvg));
       const h1 = doc.createElement("h1");
-      h1.textContent = sanitizePcSchoolNames(pcActiveRevisionPaper.title) + " — Revision Paper, Worked Solutions & Diagrams";
+      h1.textContent = sanitizePcSchoolNames(pcActiveRevisionPaper.title) + (hasPaperDiagrams ? " — Revision Paper, Worked Solutions & Diagrams" : " — Revision Paper & Worked Solutions");
       doc.body.appendChild(h1);
       const meta = doc.createElement("div");
       meta.className = "meta";
@@ -3636,21 +3897,27 @@
     function triggerPcLiveDiagramPrompt() {
       const q = window.prompt("What diagram should the AI Tutor draw live on the whiteboard?\n(e.g. Plant Cell, Animal Cell, Human Heart, Electric Circuit, Transverse Wave, Pythagoras Triangle, Water Cycle)", pcLastDiagramTitle || "Plant Cell");
       if (!q || !q.trim()) return;
-      startPcLiveDiagramAnimation(q.trim(), "Live Diagram: " + q.trim());
+      startPcLiveDiagramAnimation(q.trim(), "Live Diagram: " + q.trim(), true);
       speakNaturalPc("Watch the whiteboard carefully as I draw " + q.trim() + " step by step with every label.");
     }
 
     function replayPcLiveDiagram() {
-      startPcLiveDiagramAnimation(pcLastDiagramHint, pcLastDiagramTitle);
+      startPcLiveDiagramAnimation(pcLastDiagramHint, pcLastDiagramTitle, true);
     }
 
-    function startPcLiveDiagramAnimation(hintText, titleText) {
-      pcLastDiagramHint = hintText || "Plant Cell";
-      pcLastDiagramTitle = titleText || "Live Classroom Diagram";
+    function startPcLiveDiagramAnimation(hintText, titleText, explicitlyRequested) {
       const wrap = document.getElementById("pc-live-diagram-wrap");
       const titleEl = document.getElementById("pc-live-diagram-title");
       const canvas = document.getElementById("pc-tutor-live-canvas");
       if (!wrap || !canvas) return;
+      const kind = detectPcLiveDiagramKind((hintText || "") + " " + (titleText || ""), Boolean(explicitlyRequested));
+      if (!kind) {
+        if (pcLiveDiagramAnimId) cancelAnimationFrame(pcLiveDiagramAnimId);
+        wrap.style.display = "none";
+        return;
+      }
+      pcLastDiagramHint = hintText || "Plant Cell";
+      pcLastDiagramTitle = titleText || "Live Classroom Diagram";
       wrap.style.display = "block";
       if (titleEl) titleEl.textContent = "✏️ Drawing Live: " + pcLastDiagramTitle;
       if (pcLiveDiagramAnimId) cancelAnimationFrame(pcLiveDiagramAnimId);
@@ -3658,14 +3925,6 @@
       const ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
-      const low = (hintText + " " + titleText).toLowerCase();
-      const kind = /(heart|circulat|blood)/i.test(low) ? "heart"
-        : /(circuit|ohm|resistor|current|volt|electric)/i.test(low) ? "circuit"
-        : /(wave|transverse|crest|trough|sound|light)/i.test(low) ? "wave"
-        : /(triangle|pythag|trig|angle|math|geom)/i.test(low) ? "triangle"
-        : /(atom|proton|electron|chem|bond)/i.test(low) ? "atom"
-        : /(plant|cell|bio|osmosis|chloroplast|nucleus|leaf)/i.test(low) ? "cell"
-        : "flow";
 
       const startTs = performance.now();
       const durationMs = 2600;
