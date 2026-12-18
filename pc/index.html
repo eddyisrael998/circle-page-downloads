@@ -8,21 +8,71 @@
   <style>
     :root {
       --bg: #f6f3fb;
+      --bg-glow: #ece4fa;
       --surface: #ffffff;
       --primary: #c25a3c;
+      --primary-soft: #fdf2ef;
+      --primary-border: #f3c8bc;
       --secondary: #3f6a52;
       --ink: #1c2842;
       --muted: #5a657a;
       --border: #e5e0f0;
+      --hero-start: #1c2842;
+      --hero-end: #2b3e63;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #ece4fa, var(--bg) 55%);
+      background: radial-gradient(circle at top right, var(--bg-glow), var(--bg) 55%);
       color: var(--ink);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+    #pc-festive-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 900;
+      display: none;
+    }
+    .pc-voice-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .pc-festive-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1200;
+    }
+    .pc-festive-modal-card {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      max-width: 520px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 22px 54px rgba(15, 23, 42, 0.32);
     }
     .shell {
       display: grid;
@@ -40,6 +90,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      transition: background 0.3s ease, border-color 0.3s ease;
     }
     .brand {
       display: flex;
@@ -53,7 +104,7 @@
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), #e07b5d);
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
       color: #fff;
       display: grid;
       place-items: center;
@@ -72,8 +123,8 @@
       text-align: left;
     }
     .nav-item.active, .nav-item:hover {
-      background: #fdf2ef;
-      border-color: #f3c8bc;
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
       color: var(--primary);
     }
     .main {
@@ -133,7 +184,7 @@
       white-space: nowrap;
     }
     .hero {
-      background: linear-gradient(135deg, #1c2842, #2b3e63);
+      background: linear-gradient(135deg, var(--hero-start), var(--hero-end));
       color: #fff;
       border-radius: 22px;
       padding: 26px 28px;
@@ -143,6 +194,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 18px;
+      transition: background 0.35s ease;
     }
     .hero h1 { font-size: 25px; margin-bottom: 8px; }
     .hero p { color: #d6e0f5; max-width: 680px; line-height: 1.5; font-size: 14.5px; }
@@ -394,9 +446,10 @@
       <button class="nav-item" onclick="selectPane('playgroup', this)" style="background:#fef3c7;color:#92400e;border-color:#f59e0b;font-weight:800;">🎨 Playgroup Mode (Ages 2–6 • 116+)</button>
       <button class="nav-item" onclick="selectPane('pricing', this)">M-Pesa Passes &amp; Referrals</button>
       <button class="nav-item" onclick="selectPane('updates', this)">App Updates &amp; Sync</button>
+      <button id="pc-sidebar-festive-btn" class="nav-item" onclick="openPcFestiveModal()" style="border:1px solid var(--primary-border);background:var(--primary-soft);color:var(--primary);font-weight:700;">🎄 Festive Theme: Auto</button>
       <div class="status-box" style="margin-top:auto; margin-bottom:0;">
         <strong>Auto-Synced With Android:</strong><br/>
-        Every feature update shipped to Circle Page on Android—including Playgroup Mode (116+ kids boards), natural AI Tutor speech, persistent 72-hour trial tracking, Book Reader, and Accounting Studio—is synced here on PC too.
+        Every feature update shipped to Circle Page on Android—including Voice Assistant Search ("Hello learner, how may I serve you?"), Automatic Festive &amp; Seasonal Themes, Study Rush L1–L3, Playgroup Mode (116+ kids boards), natural AI Tutor speech, Book Reader, and Accounting Studio—is synced here on PC too.
       </div>
     </aside>
 
@@ -406,7 +459,7 @@
         <div class="update-meta">
           <div id="pc-update-title" class="update-title">Your app is up to date</div>
           <div id="pc-update-desc" class="update-desc">
-            Circle Page PC Edition is synced with the latest Android release (v1.0.1). All recent upgrades are active.
+            Circle Page PC Edition is synced with the latest Android release (v1.0.1). Voice Assistant Search &amp; Automatic Festive Themes are active.
           </div>
           <div id="pc-update-link-pill" class="update-link-pill" style="display:none;"></div>
         </div>
@@ -424,14 +477,21 @@
         <div>
           <h1>Circle Page for Students — PC &amp; Android Synced Edition</h1>
           <p>
-            Full synced study suite: Search &amp; Open Any Book or Revision Book (Grade 1–Postgraduate+ Encyclopedias, Made Familiar, Psychology &amp; Textbooks) straight into the real multi-page notebook with Solutions &amp; Tutor, Book Page "Read for Me", Professional IFRS/GAAP Accounting Studio, and Unified Classroom Tutor.
+            Full synced study suite: Voice Assistant Search (say anything for books, notes, stories, or study help), Automatic Festive &amp; Seasonal Themes, Search &amp; Open Any Book or Revision Book, Professional IFRS/GAAP Accounting Studio, and Unified Classroom Tutor.
           </p>
           <div class="btn-row">
-            <button class="btn btn-primary" onclick="installDesktopPrompt()">Install on Windows Desktop</button>
+            <button id="pc-hero-voice-btn" class="btn btn-primary" onclick="triggerPcHomeVoiceAssistant('general')">🎤 Voice Search &amp; Ask Anything</button>
+            <button id="pc-hero-festive-btn" class="btn btn-outline" onclick="openPcFestiveModal()">🎄 Festive Theme: Auto</button>
+            <button class="btn btn-outline" onclick="installDesktopPrompt()">Install on Windows Desktop</button>
             <button class="btn btn-outline" onclick="copyCurrentUrl()">Copy PC Companion Link</button>
           </div>
         </div>
       </section>
+
+      <div id="pc-home-voice-status" class="pc-voice-banner" role="status" aria-live="polite">
+        <span id="pc-home-voice-text">🎤 Hello learner, how may I serve you?</span>
+        <button class="btn btn-danger" style="padding:6px 12px;font-size:12px;" onclick="stopPcHomeVoiceAssistant()">⏹ Stop Voice</button>
+      </div>
 
       <div id="feedback" class="status-box" style="display:none;"></div>
 
@@ -471,7 +531,8 @@
               <option value="Undergraduate / Degree">Undergraduate / Degree</option>
               <option value="Postgraduate / Masters / PhD+">Postgraduate / Masters / PhD+</option>
             </select>
-            <input id="pc-book-search-input" class="text-input" type="text" placeholder="e.g. KLB Form 2 Biology, Grade 8 Social Studies, KCSE Math Made Familiar, Psychology..." />
+            <input id="pc-book-search-input" class="text-input" type="text" placeholder="e.g. KLB Form 2 Biology, Grade 8 Social Studies, KCSE Math Made Familiar, or click Mic to ask..." />
+            <button id="pc-book-voice-btn" class="btn btn-soft" style="border-color:var(--primary);color:var(--primary);" onclick="triggerPcHomeVoiceAssistant('book')" title="Ask by voice">🎤 Ask by Voice</button>
             <button id="pc-book-search-btn" class="btn btn-primary" onclick="searchAndOpenPcStudyBook()">Find &amp; Open Book</button>
           </div>
           <div class="chip-row">
@@ -877,6 +938,29 @@
         Circle Page for Students • Synced Study Companion for Android Phone &amp; Windows PC • Release v1.0.1
       </footer>
     </main>
+  </div>
+
+  <canvas id="pc-festive-canvas" aria-hidden="true"></canvas>
+
+  <div id="pc-festive-modal" class="pc-festive-modal-backdrop" onclick="if(event.target===this) closePcFestiveModal()">
+    <div class="pc-festive-modal-card" role="dialog" aria-modal="true" aria-labelledby="pc-festive-modal-title">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
+        <div>
+          <h3 id="pc-festive-modal-title" style="margin:0;font-size:17px;">🎄 Festive &amp; Seasonal Themes (PC &amp; Android)</h3>
+          <div id="pc-festive-modal-subtitle" style="font-size:12.5px;color:var(--muted);margin-top:3px;"></div>
+        </div>
+        <button class="btn btn-soft" style="padding:6px 12px;" onclick="closePcFestiveModal()">Done</button>
+      </div>
+      <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:var(--primary-soft);border:1px solid var(--primary-border);cursor:pointer;margin-bottom:14px;">
+        <div>
+          <strong style="font-size:14px;display:block;">Automatic Festive Mode</strong>
+          <span style="font-size:12.5px;color:var(--muted);">Tints the entire app palette and shows gentle seasonal animations automatically. Turn off anytime for Classic mode.</span>
+        </div>
+        <input id="pc-festive-auto-checkbox" type="checkbox" checked onchange="togglePcFestiveAuto(this.checked)" style="width:20px;height:20px;accent-color:var(--primary);cursor:pointer;" />
+      </label>
+      <div style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:8px;">All 9 Automatic Seasons (tap any to preview):</div>
+      <div id="pc-festive-season-chips" class="chip-row" style="margin-top:0;"></div>
+    </div>
   </div>
 
   <script>
@@ -2968,7 +3052,9 @@
         studyrush: "pane-studyrush",
         playgroup: "pane-playgroup",
         updates: "pane-updates",
-        workspace: "pane-workspace"
+        workspace: "pane-workspace",
+        chats: "pane-workspace",
+        pricing: "pane-workspace"
       }[name];
       if (targetId) {
         const el = document.getElementById(targetId);
@@ -3683,6 +3769,503 @@
       renderPcSlideDeck(false);
       initPcPlaygroupBoard();
     })();
+
+    // =========================================================================
+    // PC HOME VOICE ASSISTANT ("Hello learner, how may I serve you?")
+    // =========================================================================
+    const PC_HOME_VOICE_GREETING = "Hello learner, how may I serve you?";
+    let pcHomeVoiceActive = false;
+    let pcHomeVoiceFallbackTimer = null;
+    let pcHomeVoiceRec = null;
+
+    function updatePcHomeVoiceBanner(visible, text) {
+      const box = document.getElementById("pc-home-voice-status");
+      const label = document.getElementById("pc-home-voice-text");
+      if (label && text) label.textContent = text;
+      if (box) box.style.display = visible ? "flex" : "none";
+      const heroBtn = document.getElementById("pc-hero-voice-btn");
+      const bookBtn = document.getElementById("pc-book-voice-btn");
+      if (heroBtn) heroBtn.textContent = visible ? "⏹ Stop Voice Assistant" : "🎤 Voice Search & Ask Anything";
+      if (bookBtn) bookBtn.textContent = visible ? "⏹ Listening..." : "🎤 Ask by Voice";
+    }
+
+    function stopPcHomeVoiceAssistant() {
+      pcHomeVoiceActive = false;
+      if (pcHomeVoiceFallbackTimer) {
+        clearTimeout(pcHomeVoiceFallbackTimer);
+        pcHomeVoiceFallbackTimer = null;
+      }
+      try { if (pcHomeVoiceRec) pcHomeVoiceRec.abort(); } catch {}
+      pcHomeVoiceRec = null;
+      cancelNaturalPcSpeech();
+      updatePcHomeVoiceBanner(false, "");
+    }
+
+    function routePcSpokenHomeRequest(spoken, mode) {
+      const q = (spoken || "").trim();
+      if (!q) return;
+      const lower = q.toLowerCase();
+
+      if (lower.includes("study rush") || lower.includes("play game") || lower.includes("tournament")) {
+        selectPane("studyrush", document.querySelectorAll(".nav-item")[5]);
+        showFeedback("🏆 Opening Study Rush Arena for: \"" + q + "\"");
+        speakNaturalPc("Opening Study Rush.", null, 0.98);
+        return;
+      }
+      if (lower.includes("playgroup") || lower.includes("kids mode") || lower.includes("toddler")) {
+        selectPane("playgroup", document.querySelectorAll(".nav-item")[6]);
+        showFeedback("🎨 Opening Playgroup Mode for: \"" + q + "\"");
+        speakNaturalPc("Opening Playgroup Mode.", null, 0.98);
+        return;
+      }
+      if (lower.includes("accounting") || lower.includes("trial balance") || lower.includes("ledger") || lower.includes("balance sheet")) {
+        selectPane("accounting", document.querySelectorAll(".nav-item")[2]);
+        showFeedback("📊 Opening Accounting Studio for: \"" + q + "\"");
+        speakNaturalPc("Opening Accounting Studio.", null, 0.98);
+        return;
+      }
+      if (lower.includes("tell me a story") || lower.includes("story about") || lower.includes("narrate a story")) {
+        selectPane("tutor", document.querySelectorAll(".nav-item")[3]);
+        togglePcStoryPanel(true);
+        const topicEl = document.getElementById("pc-story-topic");
+        if (topicEl) topicEl.value = q;
+        startPcInteractiveStory();
+        return;
+      }
+      const wantsBook = mode === "book" ||
+        lower.includes("book") || lower.includes("notes") || lower.includes("syllabus") ||
+        lower.includes("made familiar") || lower.includes("klb") || lower.includes("encyclopedia") ||
+        lower.includes("textbook") || lower.includes("revision") ||
+        /\b(grade|form)\s*\d+\b/i.test(lower);
+
+      if (wantsBook) {
+        const cleanQuery = q.replace(/^(please\s+)?(find|search|open|get|show|give)\s+(me\s+)?(a\s+|the\s+)?/i, "").trim() || q;
+        const input = document.getElementById("pc-book-search-input");
+        if (input) input.value = cleanQuery;
+        selectPane("bookreader", document.querySelectorAll(".nav-item")[1]);
+        searchAndOpenPcStudyBook();
+        showFeedback("📖 Finding book for \"" + cleanQuery + "\"...");
+        return;
+      }
+
+      // Open-ended study question -> route straight to AI Classroom Tutor
+      selectPane("tutor", document.querySelectorAll(".nav-item")[3]);
+      const qCard = document.getElementById("pc-tutor-question-card");
+      if (qCard) qCard.style.display = "block";
+      const ansInput = document.getElementById("pc-answer-input");
+      if (ansInput) ansInput.value = q;
+      submitPcTutorAnswer(true);
+      showFeedback("👨‍🏫 Asking AI Tutor: \"" + q + "\"");
+    }
+
+    function startPcHomeVoiceListening(mode) {
+      if (!pcHomeVoiceActive) return;
+      const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Rec) {
+        stopPcHomeVoiceAssistant();
+        showFeedback("Voice microphone listening requires Chrome or Microsoft Edge on PC. You can also type your search right in the box!");
+        return;
+      }
+      updatePcHomeVoiceBanner(true, "🎙 Listening... say a book, notes, tool, or ask anything!");
+      const rec = new Rec();
+      rec.lang = navigator.language || "en-KE";
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      pcHomeVoiceRec = rec;
+
+      rec.onresult = (evt) => {
+        let finalText = "";
+        let interimText = "";
+        for (let i = evt.resultIndex; i < evt.results.length; i++) {
+          const t = evt.results[i][0].transcript;
+          if (evt.results[i].isFinal) finalText += t;
+          else interimText += t;
+        }
+        if (interimText) {
+          updatePcHomeVoiceBanner(true, "🎙 Hearing: \"" + interimText + "\"");
+        }
+        if (finalText.trim()) {
+          const spoken = finalText.trim();
+          stopPcHomeVoiceAssistant();
+          routePcSpokenHomeRequest(spoken, mode);
+        }
+      };
+      rec.onerror = () => {
+        stopPcHomeVoiceAssistant();
+        showFeedback("Could not hear clearly — click the Mic button again or type your search.");
+      };
+      rec.onend = () => {
+        if (pcHomeVoiceActive) stopPcHomeVoiceAssistant();
+      };
+      try {
+        rec.start();
+      } catch {
+        stopPcHomeVoiceAssistant();
+        showFeedback("Allow microphone permission in your browser to use Voice Search.");
+      }
+    }
+
+    function triggerPcHomeVoiceAssistant(mode) {
+      if (pcHomeVoiceActive) {
+        stopPcHomeVoiceAssistant();
+        return;
+      }
+      stopPcMic();
+      pcHomeVoiceActive = true;
+      updatePcHomeVoiceBanner(true, "🔊 \"" + PC_HOME_VOICE_GREETING + "\"");
+      let startedListening = false;
+      const beginListenOnce = () => {
+        if (startedListening || !pcHomeVoiceActive) return;
+        startedListening = true;
+        if (pcHomeVoiceFallbackTimer) {
+          clearTimeout(pcHomeVoiceFallbackTimer);
+          pcHomeVoiceFallbackTimer = null;
+        }
+        setTimeout(() => startPcHomeVoiceListening(mode), 180);
+      };
+      pcHomeVoiceFallbackTimer = setTimeout(beginListenOnce, 3800);
+      const spoke = speakNaturalPc(PC_HOME_VOICE_GREETING, beginListenOnce, 0.98);
+      if (!spoke) beginListenOnce();
+    }
+
+    // =========================================================================
+    // PC AUTOMATIC FESTIVE & SEASONAL THEMES (ALL 9 SEASONS + ANIMATIONS + AUTO/OFF)
+    // =========================================================================
+    const PC_FESTIVE_STORAGE_KEY = "circlepage_pc_festive_auto_v1";
+    let pcFestiveAutoEnabled = true;
+    let pcFestivePreviewSeason = null;
+    let pcFestiveAnimFrame = null;
+    let pcFestiveActiveSeason = "NONE";
+
+    const PC_FESTIVE_PALETTES = {
+      NONE: {
+        id: "NONE", name: "Classic Lavender", badge: "Classic", emoji: "✨", schedule: "Default Circle Page palette",
+        bg: "#f6f3fb", bgGlow: "#ece4fa", surface: "#ffffff", primary: "#c25a3c", primarySoft: "#fdf2ef", primaryBorder: "#f3c8bc",
+        secondary: "#3f6a52", ink: "#1c2842", muted: "#5a657a", border: "#e5e0f0", heroStart: "#1c2842", heroEnd: "#2b3e63",
+        particles: []
+      },
+      CHRISTMAS: {
+        id: "CHRISTMAS", name: "Christmas & Festive", badge: "Festive", emoji: "🎄", schedule: "Dec 1 – Dec 30",
+        bg: "#fbf8f4", bgGlow: "#fde8eb", surface: "#fffdfa", primary: "#b91c2e", primarySoft: "#fff0f2", primaryBorder: "#f2b8c0",
+        secondary: "#146c43", ink: "#1b241e", muted: "#4c5d52", border: "#e7dcd0", heroStart: "#143828", heroEnd: "#6e1726",
+        particles: ["#ffffff", "#ffd166", "#ff6b7a", "#4ade9a"]
+      },
+      NEW_YEAR: {
+        id: "NEW_YEAR", name: "New Year Celebration", badge: "New Year", emoji: "🎆", schedule: "Dec 31 – Jan 7",
+        bg: "#f8f8fc", bgGlow: "#fff4d6", surface: "#fffefa", primary: "#23378c", primarySoft: "#eef2ff", primaryBorder: "#c4d1fa",
+        secondary: "#b57a10", ink: "#161b33", muted: "#4f5778", border: "#dde2f2", heroStart: "#0f173d", heroEnd: "#38266b",
+        particles: ["#ffd166", "#9ec5ff", "#ffffff", "#d09cff"]
+      },
+      VALENTINE: {
+        id: "VALENTINE", name: "Valentine's Week", badge: "Valentine", emoji: "💝", schedule: "Feb 10 – Feb 16",
+        bg: "#fff6f9", bgGlow: "#fce3ee", surface: "#fffcfd", primary: "#be1e56", primarySoft: "#fff0f5", primaryBorder: "#f5b8cd",
+        secondary: "#8c2d6e", ink: "#2c1320", muted: "#6d495a", border: "#f1d4e1", heroStart: "#5c1130", heroEnd: "#8a2257",
+        particles: ["#ff7aa2", "#ffb5c9", "#e0a3ff"]
+      },
+      EASTER: {
+        id: "EASTER", name: "Easter & Spring", badge: "Easter", emoji: "🌸", schedule: "Palm Sunday – Easter Monday",
+        bg: "#f9fbf7", bgGlow: "#f5ecff", surface: "#fffefc", primary: "#6842c2", primarySoft: "#f3ecff", primaryBorder: "#d6c3fa",
+        secondary: "#1f875b", ink: "#1b2420", muted: "#4d6057", border: "#dceae1", heroStart: "#3b2875", heroEnd: "#1e664b",
+        particles: ["#ffb7d5", "#d5b8ff", "#8be8c4", "#ffe58f"]
+      },
+      EID: {
+        id: "EID", name: "Eid Mubarak", badge: "Eid", emoji: "🌙", schedule: "Eid al-Fitr & Eid al-Adha",
+        bg: "#f6faf8", bgGlow: "#fbf4dc", surface: "#fffefa", primary: "#0e6e52", primarySoft: "#ebf8f3", primaryBorder: "#a8dfc9",
+        secondary: "#a67414", ink: "#122621", muted: "#436159", border: "#d4e8e0", heroStart: "#0b3b30", heroEnd: "#1c5749",
+        particles: ["#f5c85b", "#ffecad", "#6ce5c6"]
+      },
+      KENYA_NATIONAL: {
+        id: "KENYA_NATIONAL", name: "Kenyan National Day", badge: "Kenya", emoji: "🇰🇪", schedule: "Madaraka, Mashujaa & Jamhuri Days",
+        bg: "#fafbf9", bgGlow: "#eef6f0", surface: "#ffffff", primary: "#b91c22", primarySoft: "#fdf0f1", primaryBorder: "#efb6b9",
+        secondary: "#116d3a", ink: "#161b18", muted: "#49574f", border: "#d8e0da", heroStart: "#141817", heroEnd: "#13522e",
+        particles: ["#d92632", "#169c4e", "#ffffff", "#24292e"]
+      },
+      HALLOWEEN: {
+        id: "HALLOWEEN", name: "Halloween", badge: "Halloween", emoji: "🎃", schedule: "Oct 25 – Oct 31",
+        bg: "#fff8f2", bgGlow: "#f5e8ff", surface: "#fffcfa", primary: "#c84b0e", primarySoft: "#fff1e8", primaryBorder: "#f5c5a8",
+        secondary: "#6b28a1", ink: "#251629", muted: "#624d68", border: "#ead8cf", heroStart: "#27143b", heroEnd: "#6b260c",
+        particles: ["#ff9442", "#c78bff", "#ffd166"]
+      },
+      DIWALI: {
+        id: "DIWALI", name: "Diwali • Festival of Lights", badge: "Diwali", emoji: "🪔", schedule: "Autumn Diwali Week",
+        bg: "#fffbf2", bgGlow: "#fde7f2", surface: "#fffdfa", primary: "#c45100", primarySoft: "#fff3e4", primaryBorder: "#f4cca0",
+        secondary: "#a81d63", ink: "#2a181f", muted: "#6e515c", border: "#f0dec9", heroStart: "#4a153a", heroEnd: "#8a3805",
+        particles: ["#ffb830", "#ffe58f", "#ff7aa8"]
+      },
+      EXAM_FOCUS: {
+        id: "EXAM_FOCUS", name: "Exam & Term Focus", badge: "Focus", emoji: "🎓", schedule: "Term Start & Exam Weeks",
+        bg: "#f5f8ff", bgGlow: "#e7f3f0", surface: "#fcfdff", primary: "#1e4da8", primarySoft: "#edf3ff", primaryBorder: "#bed3fb",
+        secondary: "#137d66", ink: "#141e33", muted: "#4a5a78", border: "#d7e1f4", heroStart: "#122a5c", heroEnd: "#164e5e",
+        particles: ["#7cb5ff", "#5ce0b8", "#ffffff"]
+      }
+    };
+
+    const PC_DIWALI_DATES = {
+      2024: [11, 1], 2025: [10, 20], 2026: [11, 8], 2027: [10, 29], 2028: [10, 17],
+      2029: [11, 5], 2030: [10, 26], 2031: [11, 14], 2032: [11, 2], 2033: [10, 22],
+      2034: [11, 10], 2035: [10, 30], 2036: [10, 19]
+    };
+
+    function computePcEasterDate(year) {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31);
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(year, month - 1, day);
+    }
+
+    function toPcHijri(date) {
+      const utcDays = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+      const jdn = utcDays + 2440588;
+      let l = jdn - 1948440 + 10632;
+      const n = Math.floor((l - 1) / 10631);
+      l = l - 10631 * n + 354;
+      const j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) +
+        Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+      l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
+        Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+      const month = Math.floor((24 * l) / 709);
+      const day = l - Math.floor((709 * month) / 24);
+      return { month, day };
+    }
+
+    function resolvePcAutomaticSeason(now) {
+      const d = now || new Date();
+      const y = d.getFullYear();
+      const m = d.getMonth() + 1;
+      const day = d.getDate();
+
+      if ((m === 6 && day === 1) || (m === 10 && day === 20) || (m === 12 && day === 12)) return "KENYA_NATIONAL";
+      if ((m === 12 && day === 31) || (m === 1 && day >= 1 && day <= 7)) return "NEW_YEAR";
+      if (m === 12 && day >= 1 && day <= 30) return "CHRISTMAS";
+
+      const hijri = toPcHijri(d);
+      if ((hijri.month === 10 && hijri.day >= 1 && hijri.day <= 4) ||
+          (hijri.month === 12 && hijri.day >= 10 && hijri.day <= 13)) {
+        return "EID";
+      }
+
+      const diw = PC_DIWALI_DATES[y];
+      if (diw) {
+        const mainDay = new Date(y, diw[0] - 1, diw[1]);
+        const diffDays = Math.round((new Date(y, m - 1, day) - mainDay) / 86400000);
+        if (diffDays >= -2 && diffDays <= 2) return "DIWALI";
+      }
+
+      const easter = computePcEasterDate(y);
+      const easterDiff = Math.round((new Date(y, m - 1, day) - easter) / 86400000);
+      if (easterDiff >= -7 && easterDiff <= 1) return "EASTER";
+
+      if (m === 10 && day >= 25 && day <= 31) return "HALLOWEEN";
+      if (m === 2 && day >= 10 && day <= 16) return "VALENTINE";
+      if ((m === 1 && day >= 8 && day <= 20) || (m === 5 && day >= 1 && day <= 10) ||
+          (m === 9 && day >= 1 && day <= 10) || (m === 11 && day >= 1 && day <= 20)) {
+        return "EXAM_FOCUS";
+      }
+      return "NONE";
+    }
+
+    function applyPcFestiveTheme() {
+      const autoSeason = resolvePcAutomaticSeason(new Date());
+      const seasonId = !pcFestiveAutoEnabled ? "NONE" : (pcFestivePreviewSeason || autoSeason);
+      pcFestiveActiveSeason = seasonId;
+      const pal = PC_FESTIVE_PALETTES[seasonId] || PC_FESTIVE_PALETTES.NONE;
+      const root = document.documentElement;
+      root.style.setProperty("--bg", pal.bg);
+      root.style.setProperty("--bg-glow", pal.bgGlow);
+      root.style.setProperty("--surface", pal.surface);
+      root.style.setProperty("--primary", pal.primary);
+      root.style.setProperty("--primary-soft", pal.primarySoft);
+      root.style.setProperty("--primary-border", pal.primaryBorder);
+      root.style.setProperty("--secondary", pal.secondary);
+      root.style.setProperty("--ink", pal.ink);
+      root.style.setProperty("--muted", pal.muted);
+      root.style.setProperty("--border", pal.border);
+      root.style.setProperty("--hero-start", pal.heroStart);
+      root.style.setProperty("--hero-end", pal.heroEnd);
+
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute("content", pal.primary);
+
+      const labelText = !pcFestiveAutoEnabled
+        ? "✨ Festive Theme: Off"
+        : (pal.emoji + " " + pal.badge + (pcFestivePreviewSeason ? " (Preview)" : ": Auto"));
+      const sideBtn = document.getElementById("pc-sidebar-festive-btn");
+      const heroBtn = document.getElementById("pc-hero-festive-btn");
+      if (sideBtn) sideBtn.textContent = labelText;
+      if (heroBtn) heroBtn.textContent = labelText;
+
+      syncPcFestiveCanvas(pal);
+      renderPcFestiveModalState();
+    }
+
+    function syncPcFestiveCanvas(pal) {
+      const canvas = document.getElementById("pc-festive-canvas");
+      if (!canvas) return;
+      if (pcFestiveAnimFrame) {
+        cancelAnimationFrame(pcFestiveAnimFrame);
+        pcFestiveAnimFrame = null;
+      }
+      if (!pal || pal.id === "NONE" || !pal.particles.length) {
+        canvas.style.display = "none";
+        return;
+      }
+      canvas.style.display = "block";
+      const ctx = canvas.getContext("2d");
+      const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      };
+      resize();
+      const count = pal.id === "EXAM_FOCUS" ? 18 : 30;
+      const particles = Array.from({ length: count }, (_, i) => ({
+        x: ((i * 0.6180339) % 1) * canvas.width,
+        y: (((i * 0.381966) + 0.13) % 1) * canvas.height,
+        r: 2.5 + (i % 4) * 1.4,
+        speed: 0.35 + (i % 5) * 0.18,
+        phase: i * 1.1,
+        color: pal.particles[i % pal.particles.length]
+      }));
+      let tick = 0;
+      const drawFrame = () => {
+        if (pcFestiveActiveSeason !== pal.id) return;
+        tick += 0.016;
+        if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) resize();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Top garland/ribbon accent
+        if (pal.id === "CHRISTMAS" || pal.id === "DIWALI") {
+          const bulbs = 13;
+          for (let i = 0; i < bulbs; i++) {
+            const t = (i + 0.5) / bulbs;
+            const bx = canvas.width * t;
+            const by = 10 + Math.sin(t * Math.PI) * 14;
+            const pulse = 0.5 + 0.5 * Math.sin(tick * 3 + i * 0.8);
+            const col = pal.particles[i % pal.particles.length];
+            ctx.beginPath();
+            ctx.arc(bx, by, 10, 0, Math.PI * 2);
+            ctx.fillStyle = col;
+            ctx.globalAlpha = 0.14 * pulse;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(bx, by, 3.4, 0, Math.PI * 2);
+            ctx.globalAlpha = 0.72 * pulse;
+            ctx.fill();
+          }
+        } else if (pal.id === "KENYA_NATIONAL") {
+          ctx.globalAlpha = 0.55;
+          ctx.fillStyle = "#151719"; ctx.fillRect(0, 0, canvas.width, 3);
+          ctx.fillStyle = "#d92632"; ctx.fillRect(0, 4, canvas.width, 3);
+          ctx.fillStyle = "#148543"; ctx.fillRect(0, 8, canvas.width, 3);
+        }
+
+        const riseUp = pal.id === "VALENTINE" || pal.id === "HALLOWEEN" || pal.id === "DIWALI" || pal.id === "EXAM_FOCUS";
+        for (const p of particles) {
+          p.y += riseUp ? -p.speed : p.speed;
+          p.x += Math.sin(tick + p.phase) * 0.45;
+          if (!riseUp && p.y > canvas.height + 12) p.y = -12;
+          if (riseUp && p.y < -12) p.y = canvas.height + 12;
+          if (p.x < -12) p.x = canvas.width + 12;
+          if (p.x > canvas.width + 12) p.x = -12;
+
+          ctx.globalAlpha = 0.42 + 0.2 * Math.sin(tick * 2 + p.phase);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        pcFestiveAnimFrame = requestAnimationFrame(drawFrame);
+      };
+      pcFestiveAnimFrame = requestAnimationFrame(drawFrame);
+    }
+
+    function openPcFestiveModal() {
+      renderPcFestiveModalState();
+      const modal = document.getElementById("pc-festive-modal");
+      if (modal) modal.style.display = "flex";
+    }
+
+    function closePcFestiveModal() {
+      const modal = document.getElementById("pc-festive-modal");
+      if (modal) modal.style.display = "none";
+    }
+
+    function togglePcFestiveAuto(checked) {
+      pcFestiveAutoEnabled = !!checked;
+      if (!pcFestiveAutoEnabled) pcFestivePreviewSeason = null;
+      try { localStorage.setItem(PC_FESTIVE_STORAGE_KEY, pcFestiveAutoEnabled ? "1" : "0"); } catch {}
+      applyPcFestiveTheme();
+    }
+
+    function selectPcFestivePreview(seasonId) {
+      if (!pcFestiveAutoEnabled) {
+        pcFestiveAutoEnabled = true;
+        try { localStorage.setItem(PC_FESTIVE_STORAGE_KEY, "1"); } catch {}
+      }
+      pcFestivePreviewSeason = seasonId === "AUTO" ? null : (pcFestivePreviewSeason === seasonId ? null : seasonId);
+      applyPcFestiveTheme();
+    }
+
+    function renderPcFestiveModalState() {
+      const chk = document.getElementById("pc-festive-auto-checkbox");
+      if (chk) chk.checked = pcFestiveAutoEnabled;
+      const subtitle = document.getElementById("pc-festive-modal-subtitle");
+      const autoSeason = resolvePcAutomaticSeason(new Date());
+      const autoPal = PC_FESTIVE_PALETTES[autoSeason] || PC_FESTIVE_PALETTES.NONE;
+      const activePal = PC_FESTIVE_PALETTES[pcFestiveActiveSeason] || PC_FESTIVE_PALETTES.NONE;
+      if (subtitle) {
+        subtitle.textContent = !pcFestiveAutoEnabled
+          ? "Off • Classic Lavender Palette"
+          : (pcFestivePreviewSeason
+              ? ("Previewing " + activePal.emoji + " " + activePal.name + " (" + activePal.schedule + ")")
+              : ("Auto • Active Today: " + autoPal.emoji + " " + autoPal.name + " (" + autoPal.schedule + ")"));
+      }
+      const chipsWrap = document.getElementById("pc-festive-season-chips");
+      if (chipsWrap) {
+        chipsWrap.innerHTML = "";
+        const mkChip = (label, key, active) => {
+          const b = document.createElement("button");
+          b.className = "chip";
+          b.textContent = label;
+          if (active) {
+            b.style.background = "var(--primary)";
+            b.style.color = "#ffffff";
+            b.style.borderColor = "var(--primary)";
+          }
+          b.onclick = () => selectPcFestivePreview(key);
+          chipsWrap.appendChild(b);
+        };
+        mkChip("Auto (" + autoPal.emoji + " Today)", "AUTO", pcFestiveAutoEnabled && !pcFestivePreviewSeason);
+        Object.values(PC_FESTIVE_PALETTES)
+          .filter((p) => p.id !== "NONE")
+          .forEach((p) => mkChip(p.emoji + " " + p.badge, p.id, pcFestiveAutoEnabled && pcFestivePreviewSeason === p.id));
+      }
+    }
+
+    function initPcFestiveThemes() {
+      try {
+        const saved = localStorage.getItem(PC_FESTIVE_STORAGE_KEY);
+        if (saved === "0") pcFestiveAutoEnabled = false;
+      } catch {}
+      applyPcFestiveTheme();
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && pcFestiveAutoEnabled && !pcFestivePreviewSeason) {
+          applyPcFestiveTheme();
+        }
+      });
+    }
+    initPcFestiveThemes();
   </script>
 </body>
 </html>
