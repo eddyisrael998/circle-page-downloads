@@ -28,6 +28,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
       transition: background 0.35s ease, color 0.25s ease;
     }
     #pc-festive-canvas {
@@ -71,6 +72,8 @@
       border-radius: 20px;
       max-width: 520px;
       width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
       padding: 20px;
       box-shadow: 0 22px 54px rgba(15, 23, 42, 0.32);
     }
@@ -489,8 +492,11 @@
       </section>
 
       <div id="pc-home-voice-status" class="pc-voice-banner" role="status" aria-live="polite">
-        <span id="pc-home-voice-text">🎤 Hello learner, how may I serve you?</span>
-        <button class="btn btn-danger" style="padding:6px 12px;font-size:12px;" onclick="stopPcHomeVoiceAssistant()">⏹ Stop Voice</button>
+        <span id="pc-home-voice-text" style="flex:1;">🎤 Hello learner, how may I serve you?</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button id="pc-home-voice-done-btn" class="btn btn-primary" style="padding:6px 12px;font-size:12px;" onclick="finishPcHomeVoiceAssistant()">✔ Done &amp; Send</button>
+          <button id="pc-home-voice-cancel-btn" class="btn btn-danger" style="padding:6px 12px;font-size:12px;" onclick="stopPcHomeVoiceAssistant()">✕ Cancel</button>
+        </div>
       </div>
 
       <div id="feedback" class="status-box" style="display:none;"></div>
@@ -734,6 +740,13 @@
           <div class="btn-row" style="margin-top:8px;">
             <button id="pc-paper-pdf-btn" class="btn btn-soft" style="display:none; border-color:#2f6f5e; color:#2f6f5e;" onclick="exportPcRevisionPaperPdf()">Download Paper + Full Solutions (PDF)</button>
           </div>
+          <div id="pc-paper-mic-status" style="display:none; margin-top:8px; font-size:12px; color:#991b1b; font-weight:600; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:8px 12px; border-radius:10px; background:#fef2f2; border:1.5px solid #fca5a5;">
+            <span id="pc-paper-mic-text" style="flex:1;">🎙 Mic is ON — say your paper topic, click Done when finished</span>
+            <span style="display:inline-flex; gap:6px;">
+              <button class="btn btn-success" style="padding:4px 10px; font-size:11.5px;" onclick="finishPcMic()">✔ Done &amp; Fill</button>
+              <button class="btn btn-danger" style="padding:4px 10px; font-size:11.5px;" onclick="stopPcMic(false)">✕ Cancel</button>
+            </span>
+          </div>
         </div>
 
         <div id="pc-tutor-classroom-stage" class="tutor-stage-grid">
@@ -780,7 +793,13 @@
             <div id="pc-tutor-question-card" style="display:none; margin-top:8px; padding:12px; border-radius:12px; border:1.5px solid #ffb26b; background:#23354f; color:#f8fafc;">
               <div style="font-weight:700; font-size:12.5px; color:#ffc98b; margin-bottom:4px;">Your Turn — Tutor asks you (Reply by Mic or Keyboard):</div>
               <div id="pc-tutor-question-text" style="font-size:13.5px; margin-bottom:8px; line-height:1.5;"></div>
-              <div id="pc-mic-live-status" style="display:none; font-size:12px; color:#fecaca; margin-bottom:6px; font-weight:600;"></div>
+              <div id="pc-mic-live-status" style="display:none; font-size:12px; color:#fecaca; margin-bottom:8px; font-weight:600; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:6px 10px; border-radius:8px; background:rgba(185,28,46,0.22); border:1px solid rgba(254,202,202,0.45);">
+                <span id="pc-mic-live-text">🎙 Mic is ON — speak freely, click Done when finished</span>
+                <span style="display:inline-flex; gap:6px;">
+                  <button class="btn btn-success" style="padding:4px 10px; font-size:11.5px;" onclick="finishPcMic()">✔ Done &amp; Send</button>
+                  <button class="btn btn-danger" style="padding:4px 10px; font-size:11.5px;" onclick="stopPcMic(false)">✕ Cancel</button>
+                </span>
+              </div>
               <div class="form-row" style="margin-top:0; align-items:center;">
                 <button id="pc-answer-mic-btn" class="btn btn-primary" style="background:#c25a3c;" onclick="startPcMic('answer')">Speak Answer (Mic)</button>
                 <input id="pc-answer-input" class="text-input" type="text" placeholder="Or type your answer with the keyboard..." onkeydown="if(event.key==='Enter') submitPcTutorAnswer(false)" />
@@ -2691,22 +2710,155 @@
 
     let pcSpeechRecognition = null;
     let pcMicListening = false;
+    let pcMicTarget = "answer";
+    let pcMicBuffer = "";
+    let pcMicInterim = "";
+    let pcMicRestartTimer = null;
 
-    function stopPcMic() {
-      pcMicListening = false;
-      try { if (pcSpeechRecognition) pcSpeechRecognition.stop(); } catch {}
-      pcSpeechRecognition = null;
+    function getPcMicCombinedText() {
+      return [pcMicBuffer.trim(), pcMicInterim.trim()].filter(Boolean).join(" ").trim();
+    }
+
+    function updatePcMicLiveUi(statusText) {
+      const showAnswerBanner = pcMicListening && pcMicTarget !== "paper_search";
+      const showPaperBanner = pcMicListening && pcMicTarget === "paper_search";
       const liveEl = document.getElementById("pc-mic-live-status");
-      if (liveEl) liveEl.style.display = "none";
+      const liveTextEl = document.getElementById("pc-mic-live-text");
+      if (liveEl) liveEl.style.display = showAnswerBanner ? "flex" : "none";
+      if (liveTextEl && statusText) liveTextEl.textContent = statusText;
+      const paperLiveEl = document.getElementById("pc-paper-mic-status");
+      const paperLiveTextEl = document.getElementById("pc-paper-mic-text");
+      if (paperLiveEl) paperLiveEl.style.display = showPaperBanner ? "flex" : "none";
+      if (paperLiveTextEl && statusText) paperLiveTextEl.textContent = statusText;
       const ansBtn = document.getElementById("pc-answer-mic-btn");
-      if (ansBtn) ansBtn.textContent = "Speak Answer (Mic)";
+      if (ansBtn) ansBtn.textContent = (pcMicListening && pcMicTarget === "answer") ? "✔ Done (Stop Mic)" : "Speak Answer (Mic)";
       const boardBtn = document.getElementById("pc-board-mic-btn");
-      if (boardBtn) boardBtn.textContent = "Speak / Ask (Mic)";
+      if (boardBtn) boardBtn.textContent = (pcMicListening && pcMicTarget === "answer") ? "✔ Done (Stop Mic)" : "Speak / Ask (Mic)";
+      const paperBtn = document.getElementById("pc-paper-mic-btn");
+      if (paperBtn) paperBtn.textContent = (pcMicListening && pcMicTarget === "paper_search") ? "✔ Done" : "Mic";
+    }
+
+    function stopPcMic(deliverTranscript) {
+      const shouldDeliver = !!deliverTranscript;
+      const target = pcMicTarget;
+      const spoken = getPcMicCombinedText();
+      pcMicListening = false;
+      pcMicBuffer = "";
+      pcMicInterim = "";
+      if (pcMicRestartTimer) {
+        clearTimeout(pcMicRestartTimer);
+        pcMicRestartTimer = null;
+      }
+      const oldRec = pcSpeechRecognition;
+      pcSpeechRecognition = null;
+      try { if (oldRec) oldRec.abort(); } catch {}
+      updatePcMicLiveUi("");
+
+      if (shouldDeliver && spoken) {
+        if (target === "paper_search") {
+          const qInput = document.getElementById("pc-paper-query");
+          if (qInput) qInput.value = spoken;
+          showFeedback("Heard paper search: \"" + spoken + "\" — click Get Q&A Paper Now!");
+        } else {
+          const qCard = document.getElementById("pc-tutor-question-card");
+          if (qCard) qCard.style.display = "block";
+          const ansInput = document.getElementById("pc-answer-input");
+          if (ansInput) ansInput.value = spoken;
+          submitPcTutorAnswer(true);
+        }
+      }
+    }
+
+    function finishPcMic() {
+      stopPcMic(true);
+    }
+
+    function beginPcMicRecognitionRound() {
+      if (!pcMicListening) return;
+      const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Rec) {
+        stopPcMic(false);
+        return;
+      }
+      const rec = new Rec();
+      rec.lang = navigator.language || "en-KE";
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      pcSpeechRecognition = rec;
+
+      rec.onresult = (evt) => {
+        if (!pcMicListening || pcSpeechRecognition !== rec) return;
+        let roundFinal = "";
+        let roundInterim = "";
+        for (let i = evt.resultIndex; i < evt.results.length; i++) {
+          const t = (evt.results[i][0] && evt.results[i][0].transcript) || "";
+          if (evt.results[i].isFinal) roundFinal += " " + t;
+          else roundInterim += " " + t;
+        }
+        if (roundFinal.trim()) {
+          pcMicBuffer = [pcMicBuffer.trim(), roundFinal.trim()].filter(Boolean).join(" ");
+        }
+        pcMicInterim = roundInterim.trim();
+        const combined = getPcMicCombinedText();
+        if (combined) {
+          if (pcMicTarget === "paper_search") {
+            const qInput = document.getElementById("pc-paper-query");
+            if (qInput) qInput.value = combined;
+          } else {
+            const qCard = document.getElementById("pc-tutor-question-card");
+            if (qCard) qCard.style.display = "block";
+            const ansInput = document.getElementById("pc-answer-input");
+            if (ansInput) ansInput.value = combined;
+          }
+          updatePcMicLiveUi("🎙 Mic is ON — \"" + combined + "\" (click Done & Send when finished)");
+        }
+      };
+
+      rec.onerror = (evt) => {
+        if (!pcMicListening || pcSpeechRecognition !== rec) return;
+        const err = evt && evt.error ? evt.error : "";
+        if (err === "not-allowed" || err === "service-not-allowed" || err === "audio-capture") {
+          stopPcMic(false);
+          showFeedback("Allow microphone permission in your browser to answer by voice.");
+          return;
+        }
+        // Keep listening across pauses/no-speech until user clicks Done or Cancel
+        const combined = getPcMicCombinedText();
+        updatePcMicLiveUi(combined
+          ? "🎙 Mic is ON — \"" + combined + "\" (keep speaking or click Done & Send)"
+          : "🎙 Mic is ON — still listening... click Done or Cancel when finished");
+      };
+
+      rec.onend = () => {
+        if (!pcMicListening || pcSpeechRecognition !== rec) return;
+        if (pcMicInterim.trim()) {
+          pcMicBuffer = [pcMicBuffer.trim(), pcMicInterim.trim()].filter(Boolean).join(" ");
+          pcMicInterim = "";
+        }
+        if (pcMicRestartTimer) clearTimeout(pcMicRestartTimer);
+        pcMicRestartTimer = setTimeout(() => {
+          pcMicRestartTimer = null;
+          if (pcMicListening) beginPcMicRecognitionRound();
+        }, 220);
+      };
+
+      try {
+        rec.start();
+      } catch {
+        if (pcMicListening) {
+          if (pcMicRestartTimer) clearTimeout(pcMicRestartTimer);
+          pcMicRestartTimer = setTimeout(() => {
+            pcMicRestartTimer = null;
+            if (pcMicListening) beginPcMicRecognitionRound();
+          }, 350);
+        }
+      }
     }
 
     function startPcMic(target) {
       if (pcMicListening) {
-        stopPcMic();
+        finishPcMic();
         return;
       }
       const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2714,61 +2866,20 @@
         showFeedback("Voice microphone input requires Chrome or Microsoft Edge on PC. You can always type with your keyboard!");
         return;
       }
+      stopPcHomeVoiceAssistant();
       cancelNaturalPcSpeech();
       pcTutorSpeaking = false;
-      const rec = new Rec();
-      rec.lang = "en-KE";
-      rec.interimResults = true;
-      rec.maxAlternatives = 1;
-      pcSpeechRecognition = rec;
+      pcMicTarget = target || "answer";
+      pcMicBuffer = "";
+      pcMicInterim = "";
       pcMicListening = true;
 
-      const liveEl = document.getElementById("pc-mic-live-status");
-      if (liveEl) {
-        liveEl.style.display = "block";
-        liveEl.textContent = "Listening... speak clearly into your microphone!";
+      if (pcMicTarget !== "paper_search") {
+        const qCard = document.getElementById("pc-tutor-question-card");
+        if (qCard) qCard.style.display = "block";
       }
-      const ansBtn = document.getElementById("pc-answer-mic-btn");
-      if (ansBtn && target === "answer") ansBtn.textContent = "Listening... Click to Stop";
-      const boardBtn = document.getElementById("pc-board-mic-btn");
-      if (boardBtn && target === "answer") boardBtn.textContent = "Listening...";
-
-      rec.onresult = (evt) => {
-        let finalText = "";
-        let interimText = "";
-        for (let i = evt.resultIndex; i < evt.results.length; i++) {
-          const t = evt.results[i][0].transcript;
-          if (evt.results[i].isFinal) finalText += t;
-          else interimText += t;
-        }
-        if (liveEl && interimText) liveEl.textContent = "Hearing: \"" + interimText + "\"";
-        if (finalText.trim()) {
-          const spoken = finalText.trim();
-          stopPcMic();
-          if (target === "paper_search") {
-            const qInput = document.getElementById("pc-paper-query");
-            if (qInput) qInput.value = spoken;
-            showFeedback("Heard paper search: \"" + spoken + "\" — click Find Paper & Teach!");
-          } else {
-            const qCard = document.getElementById("pc-tutor-question-card");
-            if (qCard) qCard.style.display = "block";
-            const ansInput = document.getElementById("pc-answer-input");
-            if (ansInput) ansInput.value = spoken;
-            submitPcTutorAnswer(true);
-          }
-        }
-      };
-      rec.onerror = () => {
-        stopPcMic();
-        showFeedback("Could not hear clearly — tap Mic again or type your answer with the keyboard.");
-      };
-      rec.onend = () => {
-        if (pcMicListening) stopPcMic();
-      };
-      try { rec.start(); } catch {
-        stopPcMic();
-        showFeedback("Allow microphone permission in your browser to answer by voice.");
-      }
+      updatePcMicLiveUi("🎙 Mic is ON — speak freely (stays open until you click Done or Cancel)");
+      beginPcMicRecognitionRound();
     }
 
     function submitPcTutorAnswer(byMic) {
@@ -3775,8 +3886,16 @@
     // =========================================================================
     const PC_HOME_VOICE_GREETING = "Hello learner, how may I serve you?";
     let pcHomeVoiceActive = false;
+    let pcHomeVoiceMode = "general";
+    let pcHomeVoiceBuffer = "";
+    let pcHomeVoiceInterim = "";
     let pcHomeVoiceFallbackTimer = null;
+    let pcHomeVoiceRestartTimer = null;
     let pcHomeVoiceRec = null;
+
+    function getPcHomeVoiceCombined() {
+      return [pcHomeVoiceBuffer.trim(), pcHomeVoiceInterim.trim()].filter(Boolean).join(" ").trim();
+    }
 
     function updatePcHomeVoiceBanner(visible, text) {
       const box = document.getElementById("pc-home-voice-status");
@@ -3785,20 +3904,38 @@
       if (box) box.style.display = visible ? "flex" : "none";
       const heroBtn = document.getElementById("pc-hero-voice-btn");
       const bookBtn = document.getElementById("pc-book-voice-btn");
-      if (heroBtn) heroBtn.textContent = visible ? "⏹ Stop Voice Assistant" : "🎤 Voice Search & Ask Anything";
-      if (bookBtn) bookBtn.textContent = visible ? "⏹ Listening..." : "🎤 Ask by Voice";
+      if (heroBtn) heroBtn.textContent = visible ? "✔ Done & Send Voice" : "🎤 Voice Search & Ask Anything";
+      if (bookBtn) bookBtn.textContent = visible ? "✔ Done (Stop Mic)" : "🎤 Ask by Voice";
     }
 
     function stopPcHomeVoiceAssistant() {
       pcHomeVoiceActive = false;
+      pcHomeVoiceBuffer = "";
+      pcHomeVoiceInterim = "";
       if (pcHomeVoiceFallbackTimer) {
         clearTimeout(pcHomeVoiceFallbackTimer);
         pcHomeVoiceFallbackTimer = null;
       }
-      try { if (pcHomeVoiceRec) pcHomeVoiceRec.abort(); } catch {}
+      if (pcHomeVoiceRestartTimer) {
+        clearTimeout(pcHomeVoiceRestartTimer);
+        pcHomeVoiceRestartTimer = null;
+      }
+      const oldRec = pcHomeVoiceRec;
       pcHomeVoiceRec = null;
+      try { if (oldRec) oldRec.abort(); } catch {}
       cancelNaturalPcSpeech();
       updatePcHomeVoiceBanner(false, "");
+    }
+
+    function finishPcHomeVoiceAssistant() {
+      const spoken = getPcHomeVoiceCombined();
+      const mode = pcHomeVoiceMode;
+      stopPcHomeVoiceAssistant();
+      if (spoken) {
+        routePcSpokenHomeRequest(spoken, mode);
+      } else {
+        showFeedback("Microphone stopped.");
+      }
     }
 
     function routePcSpokenHomeRequest(spoken, mode) {
@@ -3858,7 +3995,7 @@
       showFeedback("👨‍🏫 Asking AI Tutor: \"" + q + "\"");
     }
 
-    function startPcHomeVoiceListening(mode) {
+    function beginPcHomeVoiceRound(mode) {
       if (!pcHomeVoiceActive) return;
       const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!Rec) {
@@ -3866,51 +4003,91 @@
         showFeedback("Voice microphone listening requires Chrome or Microsoft Edge on PC. You can also type your search right in the box!");
         return;
       }
-      updatePcHomeVoiceBanner(true, "🎙 Listening... say a book, notes, tool, or ask anything!");
       const rec = new Rec();
       rec.lang = navigator.language || "en-KE";
+      rec.continuous = true;
       rec.interimResults = true;
       rec.maxAlternatives = 1;
       pcHomeVoiceRec = rec;
 
       rec.onresult = (evt) => {
-        let finalText = "";
-        let interimText = "";
+        if (!pcHomeVoiceActive || pcHomeVoiceRec !== rec) return;
+        let roundFinal = "";
+        let roundInterim = "";
         for (let i = evt.resultIndex; i < evt.results.length; i++) {
-          const t = evt.results[i][0].transcript;
-          if (evt.results[i].isFinal) finalText += t;
-          else interimText += t;
+          const t = (evt.results[i][0] && evt.results[i][0].transcript) || "";
+          if (evt.results[i].isFinal) roundFinal += " " + t;
+          else roundInterim += " " + t;
         }
-        if (interimText) {
-          updatePcHomeVoiceBanner(true, "🎙 Hearing: \"" + interimText + "\"");
+        if (roundFinal.trim()) {
+          pcHomeVoiceBuffer = [pcHomeVoiceBuffer.trim(), roundFinal.trim()].filter(Boolean).join(" ");
         }
-        if (finalText.trim()) {
-          const spoken = finalText.trim();
+        pcHomeVoiceInterim = roundInterim.trim();
+        const combined = getPcHomeVoiceCombined();
+        if (combined) {
+          if (mode === "book") {
+            const input = document.getElementById("pc-book-search-input");
+            if (input) input.value = combined;
+          }
+          updatePcHomeVoiceBanner(true, "🎙 Mic is ON — \"" + combined + "\" • Click Done & Send when finished");
+        }
+      };
+
+      rec.onerror = (evt) => {
+        if (!pcHomeVoiceActive || pcHomeVoiceRec !== rec) return;
+        const err = evt && evt.error ? evt.error : "";
+        if (err === "not-allowed" || err === "service-not-allowed" || err === "audio-capture") {
           stopPcHomeVoiceAssistant();
-          routePcSpokenHomeRequest(spoken, mode);
+          showFeedback("Allow microphone permission in your browser to use Voice Search.");
+          return;
         }
+        const combined = getPcHomeVoiceCombined();
+        updatePcHomeVoiceBanner(true, combined
+          ? "🎙 Mic is ON — \"" + combined + "\" • Keep speaking or click Done & Send"
+          : "🎙 Mic is ON — still listening... click Done & Send or Cancel when finished");
       };
-      rec.onerror = () => {
-        stopPcHomeVoiceAssistant();
-        showFeedback("Could not hear clearly — click the Mic button again or type your search.");
-      };
+
       rec.onend = () => {
-        if (pcHomeVoiceActive) stopPcHomeVoiceAssistant();
+        if (!pcHomeVoiceActive || pcHomeVoiceRec !== rec) return;
+        if (pcHomeVoiceInterim.trim()) {
+          pcHomeVoiceBuffer = [pcHomeVoiceBuffer.trim(), pcHomeVoiceInterim.trim()].filter(Boolean).join(" ");
+          pcHomeVoiceInterim = "";
+        }
+        if (pcHomeVoiceRestartTimer) clearTimeout(pcHomeVoiceRestartTimer);
+        pcHomeVoiceRestartTimer = setTimeout(() => {
+          pcHomeVoiceRestartTimer = null;
+          if (pcHomeVoiceActive) beginPcHomeVoiceRound(mode);
+        }, 220);
       };
+
       try {
         rec.start();
       } catch {
-        stopPcHomeVoiceAssistant();
-        showFeedback("Allow microphone permission in your browser to use Voice Search.");
+        if (pcHomeVoiceActive) {
+          if (pcHomeVoiceRestartTimer) clearTimeout(pcHomeVoiceRestartTimer);
+          pcHomeVoiceRestartTimer = setTimeout(() => {
+            pcHomeVoiceRestartTimer = null;
+            if (pcHomeVoiceActive) beginPcHomeVoiceRound(mode);
+          }, 350);
+        }
       }
+    }
+
+    function startPcHomeVoiceListening(mode) {
+      if (!pcHomeVoiceActive) return;
+      updatePcHomeVoiceBanner(true, "🎙 Mic is ON — speak freely (stays open until you click Done & Send or Cancel)");
+      beginPcHomeVoiceRound(mode);
     }
 
     function triggerPcHomeVoiceAssistant(mode) {
       if (pcHomeVoiceActive) {
-        stopPcHomeVoiceAssistant();
+        finishPcHomeVoiceAssistant();
         return;
       }
-      stopPcMic();
+      stopPcMic(false);
+      pcHomeVoiceMode = mode || "general";
+      pcHomeVoiceBuffer = "";
+      pcHomeVoiceInterim = "";
       pcHomeVoiceActive = true;
       updatePcHomeVoiceBanner(true, "🔊 \"" + PC_HOME_VOICE_GREETING + "\"");
       let startedListening = false;
@@ -3921,7 +4098,7 @@
           clearTimeout(pcHomeVoiceFallbackTimer);
           pcHomeVoiceFallbackTimer = null;
         }
-        setTimeout(() => startPcHomeVoiceListening(mode), 180);
+        setTimeout(() => startPcHomeVoiceListening(pcHomeVoiceMode), 180);
       };
       pcHomeVoiceFallbackTimer = setTimeout(beginListenOnce, 3800);
       const spoke = speakNaturalPc(PC_HOME_VOICE_GREETING, beginListenOnce, 0.98);
@@ -4109,6 +4286,74 @@
       renderPcFestiveModalState();
     }
 
+    function drawPcCrystallineSnowflake(ctx, x, y, r, rot, layer, alpha) {
+      // Soft icy frost halo so snow pops vividly on light ivory PC backgrounds
+      ctx.save();
+      ctx.globalAlpha = alpha * (layer === 2 ? 0.30 : 0.24);
+      ctx.fillStyle = "#5fa8e6";
+      ctx.beginPath();
+      ctx.arc(x, y, r * 1.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (layer === 0) {
+        ctx.globalAlpha = alpha * 0.92;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(x, y, r * 0.78, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.lineCap = "round";
+
+      // Pass 1: Glacier-blue frost rim for crisp contrast against light page
+      ctx.strokeStyle = "#428bce";
+      ctx.lineWidth = layer === 2 ? 2.8 : 2.1;
+      ctx.globalAlpha = alpha * 0.68;
+      for (let arm = 0; arm < 6; arm++) {
+        const a = arm * (Math.PI / 3);
+        const ca = Math.cos(a), sa = Math.sin(a);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(ca * r, sa * r);
+        const mx = ca * r * 0.58, my = sa * r * 0.58;
+        const tl = r * 0.38;
+        ctx.moveTo(mx, my);
+        ctx.lineTo(mx + Math.cos(a - 0.58) * tl, my + Math.sin(a - 0.58) * tl);
+        ctx.moveTo(mx, my);
+        ctx.lineTo(mx + Math.cos(a + 0.58) * tl, my + Math.sin(a + 0.58) * tl);
+        ctx.stroke();
+      }
+
+      // Pass 2: Pure white inner crystalline spokes & side twigs
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = layer === 2 ? 1.5 : 1.15;
+      ctx.globalAlpha = alpha;
+      for (let arm = 0; arm < 6; arm++) {
+        const a = arm * (Math.PI / 3);
+        const ca = Math.cos(a), sa = Math.sin(a);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(ca * r, sa * r);
+        const mx = ca * r * 0.58, my = sa * r * 0.58;
+        const tl = r * 0.38;
+        ctx.moveTo(mx, my);
+        ctx.lineTo(mx + Math.cos(a - 0.58) * tl, my + Math.sin(a - 0.58) * tl);
+        ctx.moveTo(mx, my);
+        ctx.lineTo(mx + Math.cos(a + 0.58) * tl, my + Math.sin(a + 0.58) * tl);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(1.2, r * 0.18), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     function syncPcFestiveCanvas(pal) {
       const canvas = document.getElementById("pc-festive-canvas");
       if (!canvas) return;
@@ -4127,62 +4372,216 @@
         canvas.height = window.innerHeight;
       };
       resize();
-      const count = pal.id === "EXAM_FOCUS" ? 18 : 30;
-      const particles = Array.from({ length: count }, (_, i) => ({
-        x: ((i * 0.6180339) % 1) * canvas.width,
-        y: (((i * 0.381966) + 0.13) % 1) * canvas.height,
-        r: 2.5 + (i % 4) * 1.4,
-        speed: 0.35 + (i % 5) * 0.18,
-        phase: i * 1.1,
-        color: pal.particles[i % pal.particles.length]
-      }));
+      const count = pal.id === "CHRISTMAS" ? 62 : (pal.id === "EXAM_FOCUS" ? 20 : 34);
+      const particles = Array.from({ length: count }, (_, i) => {
+        const layer = (i % 5 === 0) ? 2 : ((i % 2 === 0) ? 1 : 0);
+        const snowRadius = layer === 2 ? (8.5 + (i % 3) * 2.2) : (layer === 1 ? (5.5 + (i % 3) * 1.4) : (2.8 + (i % 2) * 1.0));
+        const baseRadius = pal.id === "CHRISTMAS" ? snowRadius : (3.2 + layer * 1.9 + (i % 3) * 0.8);
+        const speedPxPerSec = pal.id === "CHRISTMAS"
+          ? (layer === 2 ? (74 + (i % 3) * 14) : (layer === 1 ? (46 + (i % 3) * 10) : (24 + (i % 2) * 8)))
+          : (layer === 2 ? (68 + (i % 3) * 12) : (layer === 1 ? (42 + (i % 3) * 10) : (24 + (i % 2) * 7)));
+        return {
+          x: ((i * 0.61803398) % 1) * canvas.width,
+          y: (((i * 0.38196601) + 0.13) % 1) * canvas.height,
+          layer,
+          r: baseRadius,
+          speed: speedPxPerSec,
+          wind: pal.id === "CHRISTMAS" ? (layer === 2 ? 20 : (layer === 1 ? 11 : 4)) : 0,
+          swayAmp: layer === 2 ? 32 : (layer === 1 ? 20 : 12),
+          swayFreq: 0.7 + (i % 4) * 0.25,
+          phase: i * 1.37,
+          rot: (i * 0.9) % (Math.PI * 2),
+          rotSpeed: ((i % 2 === 0 ? 1 : -1) * (0.45 + (i % 3) * 0.35)),
+          color: pal.particles[i % pal.particles.length]
+        };
+      });
+
       let tick = 0;
-      const drawFrame = () => {
+      let lastTs = performance.now();
+      const drawFrame = (nowTs) => {
         if (pcFestiveActiveSeason !== pal.id) return;
-        tick += 0.016;
+        const dt = Math.min(0.05, Math.max(0.004, (nowTs - lastTs) / 1000));
+        lastTs = nowTs;
+        tick += dt;
         if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) resize();
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // Top garland/ribbon accent
-        if (pal.id === "CHRISTMAS" || pal.id === "DIWALI") {
-          const bulbs = 13;
+        // Top seasonal header accent
+        if (pal.id === "CHRISTMAS") {
+          const bulbs = 15;
+          const bulbColors = ["#ff5e6c", "#ffd166", "#4ade9a", "#fff3c4"];
+          ctx.save();
+          ctx.strokeStyle = "rgba(45,106,79,0.42)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let s = 0; s <= 32; s++) {
+            const t = s / 32;
+            const wx = canvas.width * t;
+            const wy = 6 + Math.sin(t * Math.PI) * 14;
+            if (s === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+          }
+          ctx.stroke();
           for (let i = 0; i < bulbs; i++) {
             const t = (i + 0.5) / bulbs;
             const bx = canvas.width * t;
-            const by = 10 + Math.sin(t * Math.PI) * 14;
-            const pulse = 0.5 + 0.5 * Math.sin(tick * 3 + i * 0.8);
-            const col = pal.particles[i % pal.particles.length];
+            const by = 8 + Math.sin(t * Math.PI) * 14;
+            const pulse = 0.55 + 0.45 * Math.sin(tick * 3.2 + i * 0.85);
+            const col = bulbColors[i % bulbColors.length];
             ctx.beginPath();
-            ctx.arc(bx, by, 10, 0, Math.PI * 2);
+            ctx.arc(bx, by, 11, 0, Math.PI * 2);
             ctx.fillStyle = col;
-            ctx.globalAlpha = 0.14 * pulse;
+            ctx.globalAlpha = 0.18 * pulse;
             ctx.fill();
             ctx.beginPath();
-            ctx.arc(bx, by, 3.4, 0, Math.PI * 2);
-            ctx.globalAlpha = 0.72 * pulse;
+            ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
+            ctx.globalAlpha = 0.84 * pulse;
             ctx.fill();
           }
+          ctx.restore();
+        } else if (pal.id === "DIWALI") {
+          const lamps = 11;
+          for (let i = 0; i < lamps; i++) {
+            const t = (i + 0.5) / lamps;
+            const bx = canvas.width * t;
+            const by = 10 + Math.sin(t * Math.PI) * 14;
+            const pulse = 0.55 + 0.45 * Math.sin(tick * 3 + i * 0.75);
+            const col = pal.particles[i % pal.particles.length];
+            ctx.beginPath();
+            ctx.arc(bx, by, 12, 0, Math.PI * 2);
+            ctx.fillStyle = col;
+            ctx.globalAlpha = 0.20 * pulse;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(bx, by, 3.8, 0, Math.PI * 2);
+            ctx.globalAlpha = 0.80 * pulse;
+            ctx.fill();
+          }
+        } else if (pal.id === "NEW_YEAR") {
+          const bursts = [
+            { x: canvas.width * 0.16, y: canvas.height * 0.12, offset: 0 },
+            { x: canvas.width * 0.84, y: canvas.height * 0.14, offset: 0.33 },
+            { x: canvas.width * 0.52, y: canvas.height * 0.09, offset: 0.66 }
+          ];
+          bursts.forEach((b, idx) => {
+            const ph = ((tick * 0.35) + b.offset) % 1;
+            const rad = ph * 46;
+            const fade = Math.sin(ph * Math.PI) * 0.62;
+            const col = pal.particles[idx % pal.particles.length];
+            ctx.save();
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 2;
+            ctx.lineCap = "round";
+            ctx.globalAlpha = fade;
+            for (let r = 0; r < 12; r++) {
+              const ang = (r / 12) * Math.PI * 2 + tick * 0.25;
+              ctx.beginPath();
+              ctx.moveTo(b.x + Math.cos(ang) * rad * 0.42, b.y + Math.sin(ang) * rad * 0.42);
+              ctx.lineTo(b.x + Math.cos(ang) * rad, b.y + Math.sin(ang) * rad);
+              ctx.stroke();
+            }
+            ctx.restore();
+          });
+        } else if (pal.id === "EID") {
+          const pulse = 0.72 + 0.28 * Math.sin(tick * 2.4);
+          const cx = canvas.width - 52, cy = 44;
+          ctx.save();
+          ctx.strokeStyle = "#f5c85b";
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          ctx.globalAlpha = 0.72 * pulse;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 16, 0.6, Math.PI * 1.9);
+          ctx.stroke();
+          ctx.restore();
         } else if (pal.id === "KENYA_NATIONAL") {
-          ctx.globalAlpha = 0.55;
+          ctx.globalAlpha = 0.62;
           ctx.fillStyle = "#151719"; ctx.fillRect(0, 0, canvas.width, 3);
           ctx.fillStyle = "#d92632"; ctx.fillRect(0, 4, canvas.width, 3);
           ctx.fillStyle = "#148543"; ctx.fillRect(0, 8, canvas.width, 3);
+        } else if (pal.id === "HALLOWEEN") {
+          const pulse = 0.68 + 0.32 * Math.sin(tick * 2.2);
+          ctx.save();
+          ctx.fillStyle = "#ff9442";
+          ctx.globalAlpha = 0.18 * pulse;
+          ctx.beginPath(); ctx.arc(canvas.width - 48, 42, 30, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 0.44 * pulse;
+          ctx.beginPath(); ctx.arc(canvas.width - 48, 42, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
         }
 
         const riseUp = pal.id === "VALENTINE" || pal.id === "HALLOWEEN" || pal.id === "DIWALI" || pal.id === "EXAM_FOCUS";
         for (const p of particles) {
-          p.y += riseUp ? -p.speed : p.speed;
-          p.x += Math.sin(tick + p.phase) * 0.45;
-          if (!riseUp && p.y > canvas.height + 12) p.y = -12;
-          if (riseUp && p.y < -12) p.y = canvas.height + 12;
-          if (p.x < -12) p.x = canvas.width + 12;
-          if (p.x > canvas.width + 12) p.x = -12;
+          p.y += (riseUp ? -p.speed : p.speed) * dt;
+          p.x += (p.wind + Math.cos(tick * p.swayFreq + p.phase) * p.swayAmp) * dt;
+          p.rot += p.rotSpeed * dt;
 
-          ctx.globalAlpha = 0.42 + 0.2 * Math.sin(tick * 2 + p.phase);
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
+          const pad = p.r * 2 + 16;
+          if (!riseUp && p.y > canvas.height + pad) { p.y = -pad; }
+          if (riseUp && p.y < -pad) { p.y = canvas.height + pad; }
+          if (p.x < -pad) p.x = canvas.width + pad;
+          if (p.x > canvas.width + pad) p.x = -pad;
+
+          const shimmer = 0.78 + 0.22 * Math.sin(tick * 2.4 + p.phase);
+          if (pal.id === "CHRISTMAS") {
+            const alpha = (p.layer === 2 ? 0.94 : (p.layer === 1 ? 0.80 : 0.58)) * shimmer;
+            drawPcCrystallineSnowflake(ctx, p.x, p.y, p.r, p.rot, p.layer, alpha);
+          } else if (pal.id === "NEW_YEAR" || pal.id === "KENYA_NATIONAL") {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot * 2.2);
+            ctx.globalAlpha = 0.62 * shimmer;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.r, -p.r * 0.48, p.r * 2, p.r * 0.96);
+            ctx.restore();
+          } else if (pal.id === "VALENTINE") {
+            const r = p.r * 1.1;
+            ctx.save();
+            ctx.globalAlpha = 0.50 * shimmer;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y + r * 0.9);
+            ctx.bezierCurveTo(p.x - r * 1.3, p.y + r * 0.1, p.x - r * 1.1, p.y - r * 0.95, p.x, p.y - r * 0.25);
+            ctx.bezierCurveTo(p.x + r * 1.1, p.y - r * 0.95, p.x + r * 1.3, p.y + r * 0.1, p.x, p.y + r * 0.9);
+            ctx.fill();
+            ctx.restore();
+          } else if (pal.id === "EASTER") {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = 0.56 * shimmer;
+            ctx.fillStyle = p.color;
+            for (let k = 0; k < 5; k++) {
+              const a = (k / 5) * Math.PI * 2;
+              ctx.beginPath();
+              ctx.arc(Math.cos(a) * p.r * 0.85, Math.sin(a) * p.r * 0.85, p.r * 0.55, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.fillStyle = "#ffe58f";
+            ctx.beginPath();
+            ctx.arc(0, 0, p.r * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else if (pal.id === "EID" || pal.id === "EXAM_FOCUS") {
+            ctx.save();
+            ctx.strokeStyle = p.color;
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = "round";
+            ctx.globalAlpha = 0.62 * shimmer;
+            ctx.beginPath();
+            ctx.moveTo(p.x - p.r, p.y); ctx.lineTo(p.x + p.r, p.y);
+            ctx.moveTo(p.x, p.y - p.r); ctx.lineTo(p.x, p.y + p.r);
+            ctx.stroke();
+            ctx.restore();
+          } else {
+            // Glowing rising embers (Halloween / Diwali)
+            ctx.save();
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = 0.24 * shimmer;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.1, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 0.72 * shimmer;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.8, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
         }
         ctx.globalAlpha = 1;
         pcFestiveAnimFrame = requestAnimationFrame(drawFrame);
