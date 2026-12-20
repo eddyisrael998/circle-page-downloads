@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://circlepage-app.netlify.app/sitemap.xml
