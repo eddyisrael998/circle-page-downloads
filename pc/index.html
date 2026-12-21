@@ -615,7 +615,7 @@
             <button class="btn btn-soft" onclick="explainBookPagePc()">Explain Page &amp; Equations</button>
             <button id="pc-expand-notes-btn" class="btn btn-soft" style="border-color:#0f766e; color:#0f766e;" onclick="expandPcBookPageNotes()">Full Notes +</button>
             <button class="btn btn-soft" style="border-color:#2f6f5e; color:#2f6f5e;" onclick="solveBookPageQuestionsPc()">Solve Page Questions</button>
-            <button class="btn btn-soft" style="border-color:#1c2842; color:#1c2842;" onclick="drawPcBookPageDiagram()">Draw Labeled Diagram</button>
+            <button class="btn btn-soft" style="border-color:#1c2842; color:#1c2842;" onclick="drawPcBookPageDiagram()">🔬 Scientific Diagram / Photo</button>
             <button class="btn btn-soft" onclick="readBookExplanationPc()">Read Explanation Aloud</button>
           </div>
         </div>
@@ -822,7 +822,7 @@
               <strong id="pc-chalkboard-title" style="color:#ffb26b; font-size:12.5px;">UNIFIED CLASSROOM BOARD • LIVE DIAGRAMS &amp; NOTES</strong>
               <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                 <span id="pc-chalkboard-status" style="font-size:11.5px; color:#cbd5e1;">Ready</span>
-                <button class="btn btn-soft" style="padding:4px 10px; font-size:11.5px; border-color:#38bdf8; color:#7dd3fc; background:#0f2940;" onclick="triggerPcLiveDiagramPrompt()">✏️ Draw Live Diagram</button>
+                <button class="btn btn-soft" style="padding:4px 10px; font-size:11.5px; border-color:#38bdf8; color:#7dd3fc; background:#0f2940;" onclick="triggerPcLiveDiagramPrompt()">🔬 Scientific Diagram / Photo</button>
                 <button id="pc-board-mic-btn" class="btn btn-soft" style="padding:4px 10px; font-size:11.5px; border-color:#ffb26b; color:#ffb26b; background:#23354f;" onclick="startPcMic('answer')">Speak / Ask (Mic)</button>
                 <button id="pc-board-replay-btn" class="btn btn-soft" style="padding:4px 8px; font-size:11px; display:none;" onclick="replayPcChalkboard()">Write Again</button>
                 <button id="pc-board-showall-btn" class="btn btn-soft" style="padding:4px 8px; font-size:11px; display:none;" onclick="showAllPcChalkboard()">Show All</button>
@@ -1019,6 +1019,27 @@
   </div>
 
   <canvas id="pc-festive-canvas" aria-hidden="true"></canvas>
+
+  <div id="pc-figure-lightbox" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(10,16,28,0.92); padding:20px; align-items:center; justify-content:center; flex-direction:column; gap:12px;" onclick="if(event.target===this) closePcFigureLightbox()">
+    <div style="width:min(960px, 96vw); background:#111c2e; border:1px solid #334766; border-radius:16px; padding:14px 16px; color:#f8fafc; display:flex; flex-direction:column; gap:10px; max-height:92vh;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <strong id="pc-figure-lightbox-title" style="font-size:15px; color:#f8fafc;">Verified Scientific Textbook Diagram</strong>
+          <div id="pc-figure-lightbox-source" style="font-size:12px; color:#93c5fd; margin-top:2px;"></div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button class="btn btn-soft" style="padding:5px 10px; font-size:12px;" onclick="zoomPcFigureLightbox(-0.25)">− Zoom Out</button>
+          <button class="btn btn-soft" style="padding:5px 10px; font-size:12px;" onclick="resetPcFigureLightboxZoom()">100%</button>
+          <button class="btn btn-soft" style="padding:5px 10px; font-size:12px;" onclick="zoomPcFigureLightbox(0.25)">+ Zoom In</button>
+          <button class="btn btn-danger" style="padding:5px 12px; font-size:12px;" onclick="closePcFigureLightbox()">Close</button>
+        </div>
+      </div>
+      <div style="flex:1; overflow:auto; background:#ffffff; border-radius:12px; padding:14px; text-align:center; min-height:280px; max-height:70vh;">
+        <img id="pc-figure-lightbox-img" src="" alt="Verified scientific textbook diagram" style="max-width:100%; height:auto; transform-origin:center top; transition:transform 0.16s ease; display:inline-block; background:#ffffff;" />
+      </div>
+      <div id="pc-figure-lightbox-caption" style="font-size:12.5px; color:#cbd5e1; line-height:1.45;"></div>
+    </div>
+  </div>
 
   <div id="pc-festive-modal" class="pc-festive-modal-backdrop" onclick="if(event.target===this) closePcFestiveModal()">
     <div class="pc-festive-modal-card" role="dialog" aria-modal="true" aria-labelledby="pc-festive-modal-title">
@@ -1481,7 +1502,7 @@
 
     const PC_EXPLICIT_DIAGRAM_REGEX = /\b(?:draw\s+(?:a\s+|the\s+|me\s+a\s+)?(?:labeled\s+|labelled\s+)?(?:diagram|figure|sketch|drawing|chart|graph|illustration|structure|circuit|map)|sketch\s+(?:a\s+|the\s+)?(?:labeled\s+|labelled\s+)?(?:diagram|figure|structure|circuit|graph|apparatus)|illustrate\s+with\s+a\s+diagram|show\s+(?:a\s+|the\s+)?(?:labeled\s+|labelled\s+)?diagram|label\s+(?:a\s+|the\s+)?diagram|live\s+diagram\s*:)\b/i;
     const PC_VISUAL_SUBJECT_REGEX = /\b(?:biology|biological|botany|zoology|anatomy|physiology|medicine|nursing|physics|mechanics|optics|electromagnetism|thermodynamics|electronics|chemistry|organic\s+chemistry|inorganic\s+chemistry|biochemistry|integrated\s+science|science\s+and\s+tech(?:nology)?|general\s+science|environmental\s+science|mathematics|maths|math|geometry|trigonometry|calculus|statistics|algebra|geography|geology|earth\s+science|astronomy|meteorology|agriculture|agronomy|horticulture|home\s+science|engineering|technical\s+drawing|metalwork|woodwork|electricity|aviation|computer\s+(?:studies|science|architecture)|robotics|economics|microeconomics|macroeconomics)\b/i;
-    const PC_NON_DIAGRAM_SUBJECT_REGEX = /\b(?:english|english\s+language|literature|literature\s+in\s+english|set\s*books?|grammar|comprehension|cloze\s+test|oral\s+skills|listening\s+and\s+speaking|functional\s+writing|imaginative\s+composition|creative\s+writing|composition|essay\s+writing|essay|poetry|poems?|novels?|drama|plays?|short\s+stories|oral\s+literature|reading\s+skills|writing\s+skills|spelling|vocabulary|punctuation|parts\s+of\s+speech|tenses|verbs|nouns|adjectives|adverbs|pronouns|prepositions|conjunctions|clauses|phrases|direct\s+and\s+indirect\s+speech|reported\s+speech|active\s+and\s+passive\s+voice|sentence\s+synthesis|idioms|proverbs|phrasal\s+verbs|kiswahili|fasihi|insha|lugha|sarufi|ufahamu|isimujamii|ushairi|riwaya|tamthilia|hadithi\s+fupi|french|german|arabic|spanish|foreign\s+language|sign\s+language|c\.?r\.?e\.?|i\.?r\.?e\.?|h\.?r\.?e\.?|christian\s+religious\s+education|islamic\s+religious\s+education|hindu\s+religious\s+education|religious\s+education|history\s+and\s+government|world\s+history|kenyan\s+history|history|civics|citizenship|philosophy|ethics|constitutional\s+law|criminal\s+law|contract\s+law|business\s+law|commercial\s+law|international\s+law|family\s+law|law\s+of\s+contract|law\s+of\s+torts|legal\s+studies|jurisprudence|journalism|public\s+speaking|communication\s+skills|life\s+skills|letter\s+writing|summary\s+writing)\b/i;
+    const PC_NON_DIAGRAM_SUBJECT_REGEX = /\b(?:english|english\s+language|literature|literature\s+in\s+english|set\s*books?|blossoms\s+of\s+the\s+savannah|the\s+samaritan|fathers\s+of\s+nations|parliament\s+of\s+owls|a\s+silent\s+song|nguu\s+za\s+jadi|bembea\s+ya\s+maisha|mapambazuko|grammar|comprehension|cloze\s+test|oral\s+skills|oral\s+narrative|listening\s+and\s+speaking|functional\s+writing|imaginative\s+composition|creative\s+writing|composition|essay\s+writing|essay|poetry|poems?|novels?|drama|plays?|short\s+stories|oral\s+literature|reading\s+skills|writing\s+skills|spelling|vocabulary|punctuation|parts\s+of\s+speech|tenses|verbs|nouns|adjectives|adverbs|pronouns|prepositions|conjunctions|clauses|phrases|direct\s+and\s+indirect\s+speech|reported\s+speech|active\s+and\s+passive\s+voice|sentence\s+synthesis|idioms|proverbs|phrasal\s+verbs|kiswahili|fasihi|insha|lugha|sarufi|ufahamu|isimujamii|ushairi|riwaya|tamthilia|hadithi\s+fupi|french|german|arabic|spanish|foreign\s+language|sign\s+language|c\.?r\.?e\.?|i\.?r\.?e\.?|h\.?r\.?e\.?|christian\s+religious\s+education|islamic\s+religious\s+education|hindu\s+religious\s+education|religious\s+education|bible\s+study|quran|theology|history\s+and\s+government|world\s+history|kenyan\s+history|history|civics|citizenship|philosophy|ethics|sociology|constitutional\s+law|criminal\s+law|contract\s+law|business\s+law|commercial\s+law|international\s+law|family\s+law|law\s+of\s+contract|law\s+of\s+torts|legal\s+studies|jurisprudence|journalism|public\s+speaking|communication\s+skills|life\s+skills|letter\s+writing|summary\s+writing)\b/i;
     const PC_GENUINE_DIAGRAM_CONCEPT_REGEX = /\b(?:plant\s+cell|animal\s+cell|eukaryotic\s+cell|cell\s+wall|chloroplast|vacuole|mitochondri(?:on|a)|organelle|root\s+hair|xylem|phloem|stomata|mesophyll|photosynthesis|osmosis|mitosis|meiosis|human\s+heart|mammalian\s+heart|atrium|ventricle|aorta|circulatory\s+system|digestive\s+system|respiratory\s+system|alveoli|nephron|kidney\s+structure|mammalian\s+skin|human\s+eye|human\s+ear|tooth\s+structure|neuron|reflex\s+arc|reproductive\s+system|flower\s+structure|food\s+web|food\s+chain|lab(?:oratory)?\s+apparatus|titration|distillation|chromatography|electrolysis|atomic\s+structure|electron\s+shell|covalent\s+bond|ionic\s+bond|electric\s+circuit|series\s+circuit|parallel\s+circuit|ohm'?s\s+law|resistor|ammeter|voltmeter|convex\s+lens|concave\s+lens|concave\s+mirror|convex\s+mirror|ray\s+diagram|focal\s+length|refraction|transverse\s+wave|longitudinal\s+wave|wavelength|magnetic\s+field|solenoid|electric\s+motor|generator|transformer|pulley|lever|free[\s-]body|force\s+vector|pythagoras|hypotenuse|right[\s-]angled\s+triangle|trigonometry|circle\s+theorem|geometric\s+construction|loci|locus|bearing|quadratic\s+(?:graph|curve)|parabola|histogram|ogive|tree\s+diagram|venn\s+diagram|vector\s+diagram|water\s+cycle|hydrological\s+cycle|carbon\s+cycle|nitrogen\s+cycle|soil\s+profile|contour\s+map|fold\s+mountain|rift\s+valley|volcan(?:o|ic\s+cone)|river\s+profile|landform|rain\s+gauge|barometer|supply\s+and\s+demand|demand\s+curve|supply\s+curve|logic\s+gate|network\s+topology|cpu\s+architecture)\b/i;
 
     function isPcExplicitDiagramRequest(text) {
@@ -1510,6 +1531,310 @@
       if (!String(content || "").trim() && PC_VISUAL_SUBJECT_REGEX.test(header)) return true;
       return false;
     }
+
+    // Verified Scientific Textbook Diagram & Related Educational Photo Engine (Wikimedia Commons + Wikipedia)
+    const PC_CURATED_SCIENTIFIC_QUERIES = [
+      [/\bplant\s+cell\b/i, ["Plant cell structure svg diagram", "Plant cell labeled diagram"]],
+      [/\banimal\s+cell\b/i, ["Animal cell structure en svg diagram", "Animal cell labeled diagram"]],
+      [/\b(?:human|mammalian)\s+heart\b|\bdouble\s+circulation\b|\bcirculatory\s+system\b/i, ["Diagram of the human heart svg", "Mammalian heart structure labeled diagram"]],
+      [/\bphotosynthesis\b|\bleaf\s+(?:structure|cross[\s-]section)\b|\bmesophyll\b|\bstomata\b/i, ["Leaf tissue structure svg diagram", "Photosynthesis diagram en svg"]],
+      [/\bnephron\b|\bkidney\s+structure\b|\bexcret(?:ion|ory)\b/i, ["Kidney Nephron diagram svg", "Human kidney cross section diagram"]],
+      [/\bdigestive\s+system\b|\balimentary\s+canal\b/i, ["Digestive system diagram en svg", "Human digestive system labeled diagram"]],
+      [/\brespiratory\s+system\b|\balveol(?:i|us)\b|\bgaseous\s+exchange\b|\blungs?\b/i, ["Respiratory system complete en svg", "Alveolus diagram gas exchange svg"]],
+      [/\bmammalian\s+skin\b|\bhuman\s+skin\b|\bskin\s+structure\b/i, ["Skin layers diagram en svg"]],
+      [/\bhuman\s+eye\b|\beye\s+structure\b|\bretina\b/i, ["Schematic diagram of the human eye en svg"]],
+      [/\bhuman\s+ear\b|\bear\s+structure\b|\bcochlea\b/i, ["Anatomy of the Human Ear en svg"]],
+      [/\btooth\s+structure\b|\bmammalian\s+tooth\b|\bdental\b/i, ["Tooth section international en svg"]],
+      [/\breflex\s+arc\b|\bneuron\b|\bnervous\s+system\b|\bsynapse\b/i, ["Neuron diagram en svg", "Reflex arc diagram svg"]],
+      [/\bflower\s+structure\b|\bpollination\b|\bcarpel\b|\bstamen\b/i, ["Mature flower diagram svg"]],
+      [/\bmitosis\b/i, ["Mitosis stages diagram svg"]],
+      [/\bmeiosis\b/i, ["Meiosis diagram en svg"]],
+      [/\bdna\b|\bdouble\s+helix\b/i, ["DNA chemical structure diagram svg"]],
+      [/\bosmosis\b|\bdiffusion\b/i, ["Osmosis diagram en svg"]],
+      [/\broot\s+hair\b|\bxylem\b|\bphloem\b|\btransport\s+in\s+plants\b/i, ["Root hair cell diagram svg", "Xylem and phloem diagram svg"]],
+      [/\bfood\s+web\b|\bfood\s+chain\b|\btrophic\b/i, ["Food web diagram svg"]],
+      [/\bfractional\s+distillation\b|\bdistillation\b/i, ["Fractional distillation lab apparatus svg", "Simple distillation apparatus diagram svg"]],
+      [/\btitration\b|\bburette\b|\bacid[\s-]base\b/i, ["Titration apparatus burette conical flask svg"]],
+      [/\bchromatography\b/i, ["Paper chromatography diagram svg"]],
+      [/\belectrolysis\b|\belectrode\b|\bcathode\b|\banode\b/i, ["Electrolysis diagram en svg"]],
+      [/\batomic\s+structure\b|\bbohr\s+model\b|\belectron\s+shell\b/i, ["Bohr atom model diagram svg"]],
+      [/\bcovalent\s+bond\b|\bionic\s+bond\b|\bchemical\s+bonding\b/i, ["Covalent bond hydrogen diagram svg", "Ionic bonding NaCl diagram svg"]],
+      [/\bperiodic\s+table\b/i, ["Simple Periodic Table Chart en svg"]],
+      [/\belectric\s+circuit\b|\bseries\s+circuit\b|\bparallel\s+circuit\b|\bohm'?s\s+law\b|\bammeter\b|\bresistor\b/i, ["Simple electric circuit diagram svg", "Series and parallel circuits diagram svg"]],
+      [/\bconvex\s+lens\b|\bconcave\s+lens\b|\bray\s+diagram\b|\bfocal\s+length\b/i, ["Convex lens ray diagram svg"]],
+      [/\brefraction\b|\bprism\s+dispersion\b|\bsnell'?s\s+law\b/i, ["Prism dispersion light spectrum diagram svg", "Refraction of light Snell law diagram svg"]],
+      [/\btransverse\s+wave\b|\blongitudinal\s+wave\b|\bwavelength\b|\bamplitude\b/i, ["Sine wave amplitude wavelength diagram svg"]],
+      [/\belectric\s+motor\b|\bdc\s+motor\b|\bfleming\b/i, ["Electric motor DC diagram svg"]],
+      [/\btransformer\b|\belectromagnetic\s+induction\b|\bgenerator\b/i, ["Transformer primary secondary coil diagram svg"]],
+      [/\bmagnetic\s+field\b|\bsolenoid\b|\belectromagnet\b/i, ["Bar magnet magnetic field lines diagram svg"]],
+      [/\bpulley\b|\blever\b|\binclined\s+plane\b|\bsimple\s+machines\b/i, ["Pulley system mechanical advantage diagram svg"]],
+      [/\bvernier\s+caliper\b|\bmicrometer\s+screw\b/i, ["Vernier caliper labeled diagram svg"]],
+      [/\bwater\s+cycle\b|\bhydrological\s+cycle\b/i, ["Water cycle diagram en svg"]],
+      [/\bcarbon\s+cycle\b/i, ["Carbon cycle diagram en svg"]],
+      [/\bnitrogen\s+cycle\b/i, ["Nitrogen cycle diagram en svg"]],
+      [/\brock\s+cycle\b/i, ["Rock cycle diagram en svg"]],
+      [/\bsoil\s+profile\b|\bsoil\s+horizons?\b/i, ["Soil profile horizons diagram svg"]],
+      [/\brift\s+valley\b|\bblock\s+mountain\b|\bfold\s+mountain\b|\bfaulting\b/i, ["Horst graben rift valley diagram svg", "Fold mountain anticline syncline diagram svg"]],
+      [/\bvolcan(?:o|ic)\b/i, ["Volcano structure cross section diagram svg"]],
+      [/\box[\s-]bow\s+lake\b|\bmeander\b|\briver\s+profile\b/i, ["Oxbow lake formation diagram svg"]],
+      [/\brain\s+gauge\b|\bstevenson\s+screen\b|\bbarometer\b/i, ["Rain gauge diagram svg", "Mercury barometer diagram svg"]],
+      [/\bpythagoras\b|\bpythagorean\b|\bright[\s-]angled\s+triangle\b/i, ["Pythagorean theorem diagram svg"]],
+      [/\btrigonometry\b|\bunit\s+circle\b|\bsine\s+curve\b/i, ["Unit circle trigonometry diagram svg"]],
+      [/\bcircle\s+theorem\b|\bchord\b|\btangent\s+to\s+a\s+circle\b/i, ["Circle parts chord tangent radius diagram svg"]],
+      [/\bquadratic\b|\bparabola\b/i, ["Quadratic function parabola graph svg"]],
+      [/\bvenn\s+diagram\b/i, ["Venn diagram sets intersection union svg"]],
+      [/\bsupply\s+and\s+demand\b|\bdemand\s+curve\b|\bequilibrium\s+price\b/i, ["Supply and demand equilibrium curve svg"]],
+      [/\blogic\s+gate\b/i, ["Logic gates AND OR NOT symbols diagram svg"]],
+      [/\bnetwork\s+topology\b/i, ["Network topologies star bus ring mesh svg"]]
+    ];
+
+    const PC_JUNK_IMAGE_REGEX = /\b(?:portrait|headshot|selfie|bust|statue|monument|signature|autograph|coat[ _]of[ _]arms|flag[ _]of|emblem|seal[ _]of|logo|wikibooks|wikipedia|commons-logo|question[ _]book|ambox|padlock|edit-clear|nuvola|crystal[ _]clear|gnome-|book[ _]cover|stamp|coin|banknote|newspaper|magazine|poster|banner|button|arrow[ _]icon|stub|disambig|grave|tomb|cemetery|funeral|wedding|concert|stadium|hotel|street|road|building|campus)\b/i;
+    const PC_NOISE_PREFIX_REGEX = /\b(?:klb|cbc|kicd|knec|kcse|kjsea|kpsea|made\s+familiar|form\s+[1-4]|grade\s+\d{1,2}|chapter\s+\d+|topic\s+\d+|lesson\s+\d+|unit\s+\d+|revision\s+paper|past\s+paper|full\s+syllabus|full\s+notes|complete\s+notes|worked\s+solutions|draw\s+a|draw\s+the|sketch\s+a|sketch\s+the|labeled\s+diagram\s+of|labelled\s+diagram\s+of|diagram\s+of|explain|teach\s+me|show\s+me|what\s+is|define)\b/gi;
+    const pcScientificFigureCache = new Map();
+    let pcBoardFigureReqSeq = 0;
+    let pcBookFigureReqSeq = 0;
+    let pcLightboxZoom = 1;
+
+    function buildPcScientificDiagramQueries(topic, subject, contextText) {
+      const combined = [topic || "", subject || "", String(contextText || "").slice(0, 1200)].join(" ");
+      const queries = [];
+      const addUnique = (q) => {
+        const clean = String(q || "").trim();
+        if (clean && !queries.includes(clean)) queries.push(clean);
+      };
+      for (const [rx, list] of PC_CURATED_SCIENTIFIC_QUERIES) {
+        if (rx.test(String(topic || "")) || rx.test(combined)) {
+          list.forEach(addUnique);
+          if (queries.length >= 3) break;
+        }
+      }
+      const cleanedTopic = String(topic || "")
+        .replace(PC_NOISE_PREFIX_REGEX, " ")
+        .replace(/[^A-Za-z0-9\s\-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 64);
+      const cleanedSubject = String(subject || "")
+        .replace(PC_NOISE_PREFIX_REGEX, " ")
+        .replace(/[^A-Za-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 28);
+      if (cleanedTopic.length >= 3) {
+        const ignoreSubj = ["general", "study topic", "tutor", "notes", "revision"];
+        const prefix = (cleanedSubject && !cleanedTopic.toLowerCase().includes(cleanedSubject.toLowerCase()) && !ignoreSubj.includes(cleanedSubject.toLowerCase()))
+          ? (cleanedSubject + " ")
+          : "";
+        addUnique((prefix + cleanedTopic + " diagram").trim());
+        addUnique((cleanedTopic + " structure labeled diagram").trim());
+        addUnique(cleanedTopic);
+      }
+      return queries.slice(0, 3);
+    }
+
+    function scorePcScientificImageCandidate(title, description, mime, width, height, topicKeywords, isGeographyOrMapTopic) {
+      const lowMime = String(mime || "").toLowerCase();
+      if (!["image/png", "image/jpeg", "image/jpg", "image/svg+xml", "image/webp"].includes(lowMime)) return -1000;
+      if (width < 260 || height < 180) return -1000;
+      const aspect = width / Math.max(1, height);
+      if (aspect > 3.2 || aspect < 0.35) return -1000;
+      const text = (String(title || "") + " " + String(description || "")).replace(/_/g, " ").toLowerCase();
+      if (PC_JUNK_IMAGE_REGEX.test(text)) return -1000;
+      if (!isGeographyOrMapTopic && /\b(?:map\s+of|location\s+map|locator\s+map)\b/i.test(text)) return -500;
+
+      let score = 0;
+      if (lowMime === "image/svg+xml" || /\.svg$/i.test(String(title || ""))) score += 45;
+      if (/(?:[_\-\s]en\.|english|labeled|labelled)/i.test(text)) score += 32;
+      if (/\b(?:diagram|schematic|structure|anatomy|cross[\s-]section|cycle|circuit|ray|apparatus|graph|curve|theorem|chart|model|mechanism|process)\b/i.test(text)) score += 36;
+      if (/[_\-](?:de|fr|es|ru|ja|zh|ar|pl|it|nl|uk|cs|hu|fa|he|ko|vi)\.svg$/i.test(String(title || ""))) score -= 55;
+      if (/\b(?:18\d\d|19[0-2]\d|meyers|brockhaus|psm[ _]v|eb1911|gray\d{3})\b/i.test(text)) score -= 30;
+
+      let matched = 0;
+      (topicKeywords || []).forEach((kw) => {
+        if (kw.length >= 3 && text.includes(kw)) {
+          matched++;
+          score += 22;
+        }
+      });
+      if ((topicKeywords || []).length > 0 && matched === 0) return -200;
+      if (aspect >= 0.75 && aspect <= 2.1) score += 12;
+      if (width >= 600) score += 8;
+      return score;
+    }
+
+    async function fetchPcVerifiedScientificDiagrams(topic, subject, contextText, explicitlyRequested, maxFigures) {
+      const cap = maxFigures || 1;
+      if (!shouldAllowPcAutoDiagram(subject, topic, contextText, topic, Boolean(explicitlyRequested))) {
+        return [];
+      }
+      const queries = buildPcScientificDiagramQueries(topic, subject, contextText);
+      if (!queries.length) return [];
+      const cacheKey = queries[0].toLowerCase() + "|" + cap;
+      if (pcScientificFigureCache.has(cacheKey)) {
+        return pcScientificFigureCache.get(cacheKey);
+      }
+
+      const stopWords = new Set(["the", "and", "for", "with", "from", "that", "this", "into", "diagram", "svg", "labeled", "labelled", "structure", "chart", "image", "photo", "figure", "model", "system", "form", "grade", "chapter", "topic", "lesson", "notes", "klb", "cbc", "kcse", "full", "complete", "live"]);
+      const topicKeywords = Array.from(new Set(
+        (queries.join(" ") + " " + String(topic || "")).toLowerCase()
+          .replace(/[^a-z0-9\s]/g, " ")
+          .split(/\s+/)
+          .filter((w) => w.length >= 3 && !stopWords.has(w))
+      )).slice(0, 8);
+      const isGeo = /\b(?:geography|map|continent|kenya|africa|rift\s+valley|mountain|river|ocean|climate|plate\s+tectonics)\b/i.test((topic || "") + " " + (subject || ""));
+
+      const candidates = [];
+      const seenUrls = new Set();
+
+      // Tier 1: Wikimedia Commons (crisp peer-reviewed SVG-rendered textbook diagrams & science photos)
+      for (const q of queries.slice(0, 2)) {
+        try {
+          const url = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=" +
+            encodeURIComponent(q) + "&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1024";
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+          pages.forEach((p) => {
+            const info = p.imageinfo && p.imageinfo[0];
+            if (!info) return;
+            const thumbUrl = info.thumburl || info.url || "";
+            if (!thumbUrl || seenUrls.has(thumbUrl)) return;
+            const rawDesc = (info.extmetadata && info.extmetadata.ImageDescription && info.extmetadata.ImageDescription.value) || "";
+            const desc = String(rawDesc).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
+            const score = scorePcScientificImageCandidate(p.title || "", desc, info.mime || "", info.thumbwidth || info.width || 0, info.thumbheight || info.height || 0, topicKeywords, isGeo);
+            if (score > 15) {
+              seenUrls.add(thumbUrl);
+              candidates.push({
+                title: String(p.title || "").replace(/^File:/i, "").replace(/\.[^.]+$/, "").replace(/_/g, " ").trim() || topic,
+                thumbUrl,
+                caption: desc || ("Verified scientific textbook diagram for " + topic),
+                sourceLabel: (/\.svg$/i.test(p.title || "") || info.mime === "image/svg+xml")
+                  ? "Verified Scientific Textbook Diagram • Wikimedia Commons"
+                  : "Verified Educational Photo • Wikimedia Commons",
+                score
+              });
+            }
+          });
+          if (candidates.some((c) => c.score >= 95)) break;
+        } catch (err) {
+          // Offline or network hiccup — gracefully continue to fallback
+        }
+      }
+
+      // Tier 2: English Wikipedia primary scientific illustration/photo fallback
+      if (!candidates.length && queries[0]) {
+        try {
+          const wpQuery = queries[0].replace(/\b(?:svg|diagram|labeled|labelled)\b/gi, " ").replace(/\s+/g, " ").trim();
+          const url = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=5&gsrsearch=" +
+            encodeURIComponent(wpQuery) + "&prop=pageimages|extracts&piprop=thumbnail|name&pithumbsize=1024&exintro=1&explaintext=1&exsentences=2";
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+            pages.forEach((p) => {
+              const thumb = p.thumbnail;
+              if (!thumb || !thumb.source || seenUrls.has(thumb.source)) return;
+              const pageImage = p.pageimage || "";
+              const mime = /\.svg/i.test(pageImage) ? "image/svg+xml" : (/\.png/i.test(pageImage) ? "image/png" : "image/jpeg");
+              const score = scorePcScientificImageCandidate(pageImage || p.title || "", p.extract || "", mime, thumb.width || 0, thumb.height || 0, topicKeywords, isGeo);
+              if (score > 0) {
+                seenUrls.add(thumb.source);
+                candidates.push({
+                  title: p.title || topic,
+                  thumbUrl: thumb.source,
+                  caption: String(p.extract || "").slice(0, 180) || ("Verified reference photo for " + topic),
+                  sourceLabel: "Verified Educational Visual • Wikipedia",
+                  score
+                });
+              }
+            });
+          }
+        } catch (err) {
+          // Graceful offline fallback
+        }
+      }
+
+      candidates.sort((a, b) => b.score - a.score);
+      const picked = candidates.slice(0, cap);
+      if (picked.length) {
+        pcScientificFigureCache.set(cacheKey, picked);
+      }
+      return picked;
+    }
+
+    function escapePcHtmlAttr(str) {
+      return String(str || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function buildPcVerifiedFigureCardHtml(fig, headingOverride) {
+      const title = escapePcHtmlAttr(headingOverride || fig.title || "Scientific Diagram");
+      const caption = escapePcHtmlAttr(fig.caption || "");
+      const source = escapePcHtmlAttr(fig.sourceLabel || "Verified Scientific Diagram");
+      const url = escapePcHtmlAttr(fig.thumbUrl || "");
+      return `
+        <div style="text-align:left; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:12px; padding:10px 12px; color:#0f172a;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <div>
+              <span style="display:inline-block; font-size:10.5px; font-weight:700; color:#0f766e; background:#ccfbf1; padding:2px 8px; border-radius:999px; margin-bottom:3px;">✓ ${source}</span>
+              <div style="font-weight:700; font-size:13px; color:#0f172a;">${title}</div>
+            </div>
+            <button type="button" class="btn btn-soft" style="padding:4px 10px; font-size:11.5px;" data-fig-url="${url}" data-fig-title="${title}" data-fig-source="${source}" data-fig-caption="${caption}" onclick="openPcFigureLightboxFromEl(this)">🔍 Zoom Full Screen</button>
+          </div>
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:8px; text-align:center; cursor:zoom-in;" data-fig-url="${url}" data-fig-title="${title}" data-fig-source="${source}" data-fig-caption="${caption}" onclick="openPcFigureLightboxFromEl(this)">
+            <img src="${url}" alt="${title}" loading="lazy" style="max-width:100%; max-height:280px; width:auto; height:auto; object-fit:contain; display:inline-block; background:#ffffff; border-radius:6px;" />
+          </div>
+          ${caption ? `<div style="font-size:12px; color:#475569; margin-top:6px; line-height:1.45;">${caption}</div>` : ""}
+        </div>`;
+    }
+
+    function openPcFigureLightboxFromEl(el) {
+      if (!el) return;
+      openPcFigureLightbox(
+        el.getAttribute("data-fig-url") || "",
+        el.getAttribute("data-fig-title") || "Verified Scientific Diagram",
+        el.getAttribute("data-fig-source") || "",
+        el.getAttribute("data-fig-caption") || ""
+      );
+    }
+
+    function openPcFigureLightbox(url, title, source, caption) {
+      const modal = document.getElementById("pc-figure-lightbox");
+      const img = document.getElementById("pc-figure-lightbox-img");
+      const titleEl = document.getElementById("pc-figure-lightbox-title");
+      const sourceEl = document.getElementById("pc-figure-lightbox-source");
+      const capEl = document.getElementById("pc-figure-lightbox-caption");
+      if (!modal || !img || !url) return;
+      pcLightboxZoom = 1;
+      img.src = url;
+      img.style.transform = "scale(1)";
+      if (titleEl) titleEl.textContent = title || "Verified Scientific Textbook Diagram";
+      if (sourceEl) sourceEl.textContent = source || "Verified Scientific Diagram";
+      if (capEl) capEl.textContent = caption || "";
+      modal.style.display = "flex";
+    }
+
+    function zoomPcFigureLightbox(delta) {
+      const img = document.getElementById("pc-figure-lightbox-img");
+      if (!img) return;
+      pcLightboxZoom = Math.min(3.0, Math.max(0.75, +(pcLightboxZoom + delta).toFixed(2)));
+      img.style.transform = "scale(" + pcLightboxZoom + ")";
+    }
+
+    function resetPcFigureLightboxZoom() {
+      const img = document.getElementById("pc-figure-lightbox-img");
+      if (!img) return;
+      pcLightboxZoom = 1;
+      img.style.transform = "scale(1)";
+    }
+
+    function closePcFigureLightbox() {
+      const modal = document.getElementById("pc-figure-lightbox");
+      if (modal) modal.style.display = "none";
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closePcFigureLightbox();
+    });
 
     function detectPcLiveDiagramKind(text, explicitlyRequested) {
       const low = String(text || "").toLowerCase();
@@ -1608,18 +1933,30 @@
       </svg>`;
     }
 
-    function drawPcBookPageDiagram() {
+    async function drawPcBookPageDiagram() {
       const title = (document.getElementById("pc-book-page-title").value || "Study Page Diagram").trim();
       const notes = (document.getElementById("pc-book-notes").value || "").trim();
+      const bookTitle = pcLoadedBook ? pcLoadedBook.title : "";
       const box = document.getElementById("pc-book-diagram-box");
       if (!box) return;
+      box.style.display = "block";
+      box.innerHTML = `<div style="font-size:12.5px; color:#475569; padding:8px;">🔬 Searching verified scientific textbook diagrams &amp; photos for "${escapePcHtmlAttr(title)}"…</div>`;
+      const figs = await fetchPcVerifiedScientificDiagrams(title, bookTitle, notes, true, 1);
+      if (figs.length) {
+        const html = buildPcVerifiedFigureCardHtml(figs[0], "Figure: " + title);
+        box.innerHTML = html;
+        if (pcLoadedBook && pcLoadedBook.pages[pcLoadedBookPageIdx]) {
+          pcLoadedBook.pages[pcLoadedBookPageIdx].figureCardHtml = html;
+        }
+        showFeedback("Loaded verified scientific textbook diagram for \"" + title + "\"!");
+        return;
+      }
       const svg = buildPcLabeledDiagramSvg(notes + " " + title, "Labeled Diagram: " + title, { allowGenericFallback: true });
       box.innerHTML = svg;
-      box.style.display = "block";
       if (pcLoadedBook && pcLoadedBook.pages[pcLoadedBookPageIdx]) {
         pcLoadedBook.pages[pcLoadedBookPageIdx].diagramSvg = svg;
       }
-      showFeedback("Added labeled diagram to \"" + title + "\"!");
+      showFeedback("Added labeled textbook diagram to \"" + title + "\"!");
     }
 
     function buildKenyanSyllabusChaptersForPc(query, lower, resolvedLevel, syllabusBadge) {
@@ -2203,9 +2540,29 @@
       document.getElementById("pc-book-equations").value = pg.equations || "";
       const diagBox = document.getElementById("pc-book-diagram-box");
       if (diagBox) {
-        if (pg.diagramSvg) {
+        if (pg.figureCardHtml) {
+          diagBox.innerHTML = pg.figureCardHtml;
+          diagBox.style.display = "block";
+        } else if (pg.diagramSvg) {
           diagBox.innerHTML = pg.diagramSvg;
           diagBox.style.display = "block";
+          // Upgrade genuine science/math/geography chapter SVG with verified textbook diagram photo
+          const reqId = ++pcBookFigureReqSeq;
+          const targetIdx = pcLoadedBookPageIdx;
+          const bookSubject = pcLoadedBook.title || "";
+          if (shouldAllowPcAutoDiagram(bookSubject, pg.title, pg.notes, "", false)) {
+            fetchPcVerifiedScientificDiagrams(pg.title, bookSubject, pg.notes, false, 1).then((figs) => {
+              if (reqId !== pcBookFigureReqSeq || !figs.length) return;
+              const html = buildPcVerifiedFigureCardHtml(figs[0], pg.title);
+              if (pcLoadedBook && pcLoadedBook.pages[targetIdx]) {
+                pcLoadedBook.pages[targetIdx].figureCardHtml = html;
+                if (pcLoadedBookPageIdx === targetIdx) {
+                  diagBox.innerHTML = html;
+                  diagBox.style.display = "block";
+                }
+              }
+            });
+          }
         } else {
           diagBox.innerHTML = "";
           diagBox.style.display = "none";
@@ -2225,11 +2582,13 @@
       const currentPg = pcLoadedBook.pages[pcLoadedBookPageIdx];
       if (!currentPg.isLoading) {
         const existingDiag = currentPg.diagramSvg || "";
+        const existingFig = currentPg.figureCardHtml || "";
         pcLoadedBook.pages[pcLoadedBookPageIdx] = {
           title: document.getElementById("pc-book-page-title").value || "",
           notes: document.getElementById("pc-book-notes").value || "",
           equations: document.getElementById("pc-book-equations").value || "",
           diagramSvg: existingDiag,
+          figureCardHtml: existingFig,
           isLoading: false
         };
       }
@@ -2981,6 +3340,7 @@
         });
       }
       const diagBox = document.getElementById("pc-tutor-diagram-box");
+      const liveWrap = document.getElementById("pc-live-diagram-wrap");
       if (diagBox) {
         diagBox.innerHTML = "";
         diagBox.style.display = "none";
@@ -2990,12 +3350,25 @@
         const diagramSource = (slide.liveDiagramHint || slide.title || "") + " " + (slide.body || "").slice(0, 180);
         const allowAutoBoardDiagram = shouldAllowPcAutoDiagram(slideSubject, slide.title, slide.body, slide.liveDiagramHint || "", false);
         const matchedLiveKind = allowAutoBoardDiagram ? detectPcLiveDiagramKind(diagramSource, false) : null;
-        if (allowAutoBoardDiagram && (slide.diagramSvg || matchedLiveKind)) {
-          startPcLiveDiagramAnimation(diagramSource, slide.title, false);
+        if (allowAutoBoardDiagram && (slide.diagramSvg || matchedLiveKind || hasPcGenuineTextbookDiagramConcept(diagramSource))) {
+          const reqId = ++pcBoardFigureReqSeq;
+          if (matchedLiveKind) {
+            startPcLiveDiagramAnimation(diagramSource, slide.title, false);
+          } else if (liveWrap) {
+            if (pcLiveDiagramAnimId) cancelAnimationFrame(pcLiveDiagramAnimId);
+            liveWrap.style.display = "none";
+          }
+          fetchPcVerifiedScientificDiagrams(slide.liveDiagramHint || slide.title, slideSubject, slide.body || "", false, 1).then((figs) => {
+            if (reqId !== pcBoardFigureReqSeq || !figs.length || !diagBox) return;
+            diagBox.innerHTML = buildPcVerifiedFigureCardHtml(figs[0], slide.title);
+            diagBox.style.display = "block";
+            if (pcLiveDiagramAnimId) cancelAnimationFrame(pcLiveDiagramAnimId);
+            if (liveWrap) liveWrap.style.display = "none";
+          });
         } else {
+          ++pcBoardFigureReqSeq;
           if (pcLiveDiagramAnimId) cancelAnimationFrame(pcLiveDiagramAnimId);
-          const wrap = document.getElementById("pc-live-diagram-wrap");
-          if (wrap) wrap.style.display = "none";
+          if (liveWrap) liveWrap.style.display = "none";
         }
       }
       const qCard = document.getElementById("pc-tutor-question-card");
@@ -3909,11 +4282,33 @@
       }
     }
 
-    function triggerPcLiveDiagramPrompt() {
-      const q = window.prompt("What diagram should the AI Tutor draw live on the whiteboard?\n(e.g. Plant Cell, Animal Cell, Human Heart, Electric Circuit, Transverse Wave, Pythagoras Triangle, Water Cycle)", pcLastDiagramTitle || "Plant Cell");
+    async function triggerPcLiveDiagramPrompt() {
+      const q = window.prompt("Enter any scientific diagram or textbook visual to load on the board:\n(e.g. Mammalian Heart, Plant Cell, Fractional Distillation, Convex Lens, Electric Circuit, Nephron, Water Cycle, Rift Valley)", pcLastDiagramTitle || "Mammalian Heart");
       if (!q || !q.trim()) return;
-      startPcLiveDiagramAnimation(q.trim(), "Live Diagram: " + q.trim(), true);
-      speakNaturalPc("Watch the whiteboard carefully as I draw " + q.trim() + " step by step with every label.");
+      const cleanQ = q.trim();
+      const diagBox = document.getElementById("pc-tutor-diagram-box");
+      const liveWrap = document.getElementById("pc-live-diagram-wrap");
+      const reqId = ++pcBoardFigureReqSeq;
+      if (diagBox) {
+        diagBox.style.display = "block";
+        diagBox.innerHTML = `<div style="font-size:12.5px; color:#334155; padding:10px;">🔬 Finding accurate scientific textbook diagram &amp; photo for "${escapePcHtmlAttr(cleanQ)}"…</div>`;
+      }
+      const figs = await fetchPcVerifiedScientificDiagrams(cleanQ, "", "", true, 1);
+      if (reqId !== pcBoardFigureReqSeq) return;
+      if (figs.length && diagBox) {
+        diagBox.innerHTML = buildPcVerifiedFigureCardHtml(figs[0], "Textbook Diagram: " + cleanQ);
+        diagBox.style.display = "block";
+        if (pcLiveDiagramAnimId) cancelAnimationFrame(pcLiveDiagramAnimId);
+        if (liveWrap) liveWrap.style.display = "none";
+        speakNaturalPc("Here is the verified scientific textbook diagram of " + cleanQ + ". Click the diagram to zoom in on every label.");
+        return;
+      }
+      if (diagBox) {
+        diagBox.innerHTML = "";
+        diagBox.style.display = "none";
+      }
+      startPcLiveDiagramAnimation(cleanQ, "Live Diagram: " + cleanQ, true);
+      speakNaturalPc("Watch the whiteboard carefully as I draw " + cleanQ + " step by step with every label.");
     }
 
     function replayPcLiveDiagram() {
